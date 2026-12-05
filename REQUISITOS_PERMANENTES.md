@@ -145,3 +145,10 @@ El archivo Apps Script se distribuye en el paquete privado; no publicar credenci
 ## 78 - Vistas previas centradas
 - Centrar horizontalmente hoja, botones y estado de visores PDF/impresion y controles de comprobantes independientes.
 - Conservar desplazamiento en pantallas estrechas, medidas y margenes del PDF, generacion, descarga y compartir.
+
+
+## 79 - Clientes frecuentes por codigo y precio
+- Reutilizar ClienteId inmutable como codigo visible/buscable/escaneable. Asociar ventas, pedidos y reservas nuevas por ID y conservarlo al completar pedidos.
+- PreferenciasClientes: nivel por cliente editable solo ADMIN; aplicar nivel por producto en POS, preservar manual ADMIN y controles originales. Esperar precios antes de cobrar. Fallback unitario con aviso si falta nivel o queda bajo costo.
+- Historial solo por ID, sin inferir nombres ni C/F; sucursal autorizada y todas solo ADMIN; total comprado suma ventas, no pedidos. Credito por ID distingue homonimos.
+- No migrar historiales ambiguos ni modificar precios de documentos ya guardados. Conservar versiones anteriores y usar pruebas ficticias.
