@@ -242,7 +242,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
       <div id="carritoLista"></div>
       <div class="totales"><div class="lineaTotal"><span>Pares</span><strong id="posPares">0</strong></div><div class="lineaTotal"><span>Subtotal</span><strong id="posSubtotal">Q0.00</strong></div><div class="lineaTotal"><span>Promoci&#243;n</span><strong id="posPromocionVista">Q0.00</strong></div><div class="lineaTotal"><span>Descuento manual</span><strong id="posDescuentoVista">Q0.00</strong></div><div class="lineaTotal"><span>Total</span><span class="totalGrande" id="posTotal">Q0.00</span></div></div><div id="posPromoNombre" class="sub" style="margin-top:6px"></div>
       <div class="grid2">
-        <div><label>Cliente guardado</label><select id="posClienteSelect" onchange="seleccionarClientePos()"><option value="">Cliente ocasional / escribir manualmente</option></select></div>
+        <div><label>Codigo de cliente</label><div class="fila"><input id="posCodigoCliente79" placeholder="Escribir o escanear codigo de cliente" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarClienteCodigo79()}"><button class="btnGris" onclick="buscarClienteCodigo79()">Buscar cliente</button></div><label>Cliente guardado</label><select id="posClienteSelect" onchange="seleccionarClientePos()"><option value="">Cliente ocasional / escribir manualmente</option></select></div>
         <div><label>Cliente</label><input id="posCliente" placeholder="Nombre del cliente" oninput="CLIENTE_POS_ID=''"></div>
         <div><label>NIT</label><input id="posNit" placeholder="CF o NIT"></div>
         <div><label>Tel&#233;fono</label><input id="posTelefono" placeholder="Opcional"></div>
@@ -1518,7 +1518,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
       <button class="btnAzul w100" style="margin-top:12px" id="cliGuardar" onclick="guardarClienteUI()">Guardar cliente</button>
       <button class="btnGris" style="margin-top:8px" onclick="limpiarClienteUI()">Nuevo / Cancelar edici&#243;n</button>
       <div id="mensajeClientes"></div>
-      <div id="listaClientes" style="margin-top:12px"></div>
+      <div id="listaClientes" style="margin-top:12px"></div><section id="cliente79Panel" hidden><h4 id="cliente79Titulo"></h4><p id="cliente79Saldo"></p><label>Historial por sucursal</label><select id="cliente79Sucursal" onchange="consultarHistorialCliente79(0)"><option value="actual">Sucursal actual</option><option value="*">Todas (administrador)</option></select><label>Nivel de precio del cliente</label><select id="cliente79Nivel"></select><button id="cliente79Guardar" onclick="guardarPrecioCliente79()">Guardar nivel de precio</button><div id="cliente79Mensaje" role="status" aria-live="polite"></div><div id="cliente79Historial" style="overflow:auto"></div><button id="cliente79Mas" hidden>Pagina siguiente</button></section>
     </div>
     <div class="card">
       <h3 style="margin-top:0">Cr&#233;ditos / Fiados</h3>
@@ -1578,7 +1578,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 </div>
 
 <script>
-const VERSION_SISTEMA_UI='2026.11.27-VISTAS-CENTRADAS-78';
+const VERSION_SISTEMA_UI='2026.12.05-CLIENTES-PRECIOS-79';
 const DEFAULT_API_URL='https://script.google.com/macros/s/AKfycbwC8_lht-8da6pd_uaH7XtJRUjWURRgRZCNDusJke6oRv6ek86Ta5al0mtN73pK7ugaSQ/exec';
 let API_URL=localStorage.getItem('adelaida_api_url')||DEFAULT_API_URL;
 if(!localStorage.getItem('adelaida_api_url')){
@@ -3567,6 +3567,8 @@ function agregarDesdeSugerencia(p){
 }
 
   function agregar(cod,intento=0){
+  const cliente79=typeof CLIENTES_POS!=='undefined'?CLIENTES_POS.find(x=>String(x.clienteId).toUpperCase()===String(cod||$('posCodigo').value||'').trim().toUpperCase()):null;
+  if(cliente79){$('posClienteSelect').value=cliente79.clienteId;seleccionarClientePos();$('posCodigo').value='';return;}
   limpiarStock72();
   $('mensajePos').innerHTML='';
 
@@ -3894,6 +3896,7 @@ function renderCarrito(){
 
   l.innerHTML='';
   cargarPreciosCarrito();
+  if(typeof aplicarPrecioCliente79==='function')carrito.forEach(x=>aplicarPrecioCliente79(x));
 
   let pares=0;
   let sub=0;
@@ -4247,6 +4250,7 @@ function actualizarCambio(){
 }
 
 function cobrar(){
+  if(typeof validarPrecioCliente79==='function'&&!validarPrecioCliente79())return;
   if(!validarTasaPos())return;
   if(!SESION||!['ADMIN','CAJERO'].includes(SESION.rol)){
     return msg(
@@ -4275,7 +4279,7 @@ function cobrar(){
 
   api('venta',{
     items:JSON.stringify(carrito.map(x=>({codigo:x.codigo,cantidad:x.cantidad,precioVenta:Number(x.precioVenta??x.precio)||0,precioNivelId:x.precioNivelId||''}))),
-    cliente:$('posCliente').value,nit:$('posNit').value,metodo:$('posMetodo').value,
+    clienteId:typeof CLIENTE_POS_ID==='undefined'?'':CLIENTE_POS_ID,cliente:$('posCliente').value,nit:$('posNit').value,metodo:$('posMetodo').value,
     moneda:$('posMoneda').value,tasaNegociada:tasaNegociadaPos(),efectivoDivisa:ef,cambioMoneda:$('posCambioMoneda').value,
     descuento:t.desc,nota:$('posNota').value,vendedor:$('posVendedor').value,tipoDocumento:$('posTipoDocumento').value
   },r=>{
@@ -8183,15 +8187,51 @@ function cargarClientesPos(forzar=false,seleccionarId=''){
     const actual=seleccionarId||CLIENTE_POS_ID||s.value;
     s.innerHTML='<option value="">Cliente ocasional / escribir manualmente</option>';
     CLIENTES_POS.sort((a,b)=>String(a.nombre||'').localeCompare(String(b.nombre||''),undefined,{numeric:true,sensitivity:'base'}))
-      .forEach(c=>s.add(new Option([c.nombre,c.nit?'NIT '+c.nit:'',c.whatsapp||c.telefono||''].filter(Boolean).join(' \u00b7 '),c.clienteId)));
+      .forEach(c=>s.add(new Option([c.clienteId,c.nombre,c.nit?'NIT '+c.nit:'',c.whatsapp||c.telefono||''].filter(Boolean).join(' \u00b7 '),c.clienteId)));
     if(actual&&[...s.options].some(o=>o.value===actual)){s.value=actual;seleccionarClientePos();}
   });
+}
+
+let CLI79_ACTUAL='',CLI79_REV=0;
+function clientePreferido79(){return CLIENTES_POS.find(c=>String(c.clienteId)===String(CLIENTE_POS_ID));}
+function aplicarPrecioCliente79(x,forzar=false){
+ const c=clientePreferido79(),nivel=c&&c.nivelPrecio||'',marca=String(CLIENTE_POS_ID||'')+'|'+nivel;
+ if(!x.preciosVenta||x.precioNivelId==='MANUAL'||!forzar&&x.clientePrecio79===marca)return;
+ if(!nivel&&!forzar&&!x.clientePrecio79)return;
+ const preferido=nivel?x.preciosVenta.find(n=>n.id===nivel&&n.precio!==null&&Number(n.precio)>=Number(x.costo||0)):null;
+ const n=preferido||precioPredeterminadoPOS(x.preciosVenta);if(n){x.precioNivelId=n.id;x.precioBase=n.precio;x.precioVenta=n.precio;}
+ x.clientePrecio79=marca;
+ if(nivel&&!preferido)msg('mensajePos','El nivel del cliente no esta disponible para '+x.codigo+'. Se mantiene el precio unitario disponible; revise el importe.','info');
+}
+function validarPrecioCliente79(){const c=clientePreferido79();if(c&&c.nivelPrecio&&carrito.some(x=>!x.preciosVenta||x.preciosCargando)){msg('mensajePos','Espere a que se carguen los precios del cliente antes de continuar.','info');return false;}return true;}
+function buscarClienteCodigo79(){
+ const codigo=$('posCodigoCliente79').value.trim().toUpperCase(),c=CLIENTES_POS.find(c=>String(c.clienteId).toUpperCase()===codigo);
+ if(!c)return msg('mensajePos','Codigo de cliente no encontrado. Actualice clientes.','error');
+ $('posClienteSelect').value=c.clienteId;seleccionarClientePos();$('posCodigoCliente79').value='';
+}
+function abrirCliente79(i){
+ const c=CLIENTES_LISTA[i];if(!c)return;CLI79_ACTUAL=c.clienteId;const rev=++CLI79_REV;
+ const panel=$('cliente79Panel');panel.hidden=false;$('cliente79Titulo').textContent=c.nombre+' | Codigo: '+c.clienteId;$('cliente79Saldo').textContent='Saldo de credito: '+Q(c.saldo);
+ $('cliente79Guardar').hidden=SESION.rol!=='ADMIN';$('cliente79Nivel').disabled=SESION.rol!=='ADMIN';
+ $('cliente79Nivel').innerHTML='<option value="">Precio unitario / predeterminado</option>';
+ api('nivelesprecios',{},r=>{if(rev!==CLI79_REV||!r||!r.ok)return;(r.niveles||[]).forEach(n=>$('cliente79Nivel').add(new Option(n.nombre,n.id)));$('cliente79Nivel').value=c.nivelPrecio||'';});
+ $('cliente79Sucursal').value=SESION.rol==='ADMIN'?'*':'actual';$('cliente79Sucursal').options[1].disabled=SESION.rol!=='ADMIN';consultarHistorialCliente79(0);panel.scrollIntoView({behavior:'auto',block:'start'});
+}
+function guardarPrecioCliente79(){
+ if(!CLI79_ACTUAL||SESION.rol!=='ADMIN')return;const clienteId=CLI79_ACTUAL,nivel=$('cliente79Nivel').value;
+ $('cliente79Guardar').disabled=true;api('clientepreferencia',{clienteId,nivel},r=>{$('cliente79Guardar').disabled=false;msg('cliente79Mensaje',r&&r.ok?'Nivel guardado. Se aplicara al seleccionar al cliente en POS.':r&&r.error||'No se recibio confirmacion.',r&&r.ok?'ok':'error');if(r&&r.ok){cargarClientes();cargarClientesPos(true);}});
+}
+function consultarHistorialCliente79(offset=0){
+ const id=CLI79_ACTUAL,rev=CLI79_REV,suc=SUCURSAL,token79=TOKEN;msg('cliente79Mensaje','Consultando compras vinculadas...','info');
+ api('historialcliente',{clienteId:id,offset,sucursal:$('cliente79Sucursal').value==='*'?'*':suc},r=>{if(id!==CLI79_ACTUAL||rev!==CLI79_REV||suc!==SUCURSAL||token79!==TOKEN)return;if(!r||!r.ok)return msg('cliente79Mensaje',r&&r.error||'No se pudo consultar.','error');
+ $('cliente79Historial').innerHTML='<p>'+r.cantidadVentas+' ventas | Total comprado: '+Q(r.totalComprado)+'</p><table class="tabla"><tr><th>Fecha</th><th>Documento</th><th>Tipo / estado</th><th>Total Q</th></tr>'+r.movimientos.map(m=>'<tr><td>'+esc(m.fecha)+'</td><td>'+esc(m.documento)+'</td><td>'+esc(m.tipo)+' / '+esc(m.estado)+' / '+esc(m.sucursal)+'</td><td>'+Q(m.total)+'</td></tr>').join('')+'</table><p>'+esc(r.nota)+'</p>';
+ $('cliente79Mas').hidden=r.siguiente==null;$('cliente79Mas').onclick=()=>consultarHistorialCliente79(r.siguiente);msg('cliente79Mensaje','Sucursal: '+r.sucursal+'. '+r.total+' documentos vinculados.','ok');});
 }
 
 function seleccionarClientePos(){
   const id=$('posClienteSelect')?$('posClienteSelect').value:'';
   CLIENTE_POS_ID=id;
-  if(!id) return;
+  if(!id){carrito.forEach(x=>aplicarPrecioCliente79(x,true));renderCarrito();return;}
   const c=CLIENTES_POS.find(x=>x.clienteId===id);
   if(!c) return;
   $('posCliente').value=c.nombre||'';
@@ -8199,6 +8239,7 @@ function seleccionarClientePos(){
   $('posTelefono').value=c.telefono||'';
   $('posWhatsapp').value=c.whatsapp||'';
   $('posDireccion').value=c.direccion||'';
+  carrito.forEach(x=>aplicarPrecioCliente79(x,true));renderCarrito();
   actualizarInfoPedidoActualPos();
   autoGuardarBorradorPos();
 }
@@ -8302,6 +8343,7 @@ function mostrarComprobantePedido70(ctx){
 
 function guardarReservaPos(){
   if(PEDIDO_PESTANA70_BUSY)return;
+  if(typeof validarPrecioCliente79==='function'&&!validarPrecioCliente79())return;
   if(!validarTasaPos())return;
   if(!carrito.length) return msg('mensajePos','Carrito vac\u00edo.','error');
   const cliente=$('posCliente').value.trim();
@@ -8322,7 +8364,7 @@ function guardarReservaPos(){
   api('reservarpedido',{
     moneda:$('posMoneda').value,tasaNegociada:tasaNegociadaPos(),
     items:JSON.stringify(carrito.map(x=>({codigo:x.codigo,cantidad:x.cantidad,precioVenta:Number(x.precioVenta??x.precio)||0,precioNivelId:x.precioNivelId||''}))),
-    cliente,nit:$('posNit').value,descuento:t.desc,nota:$('posNota').value,
+    clienteId:typeof CLIENTE_POS_ID==='undefined'?'':CLIENTE_POS_ID,cliente,nit:$('posNit').value,descuento:t.desc,nota:$('posNota').value,
     vendedor:$('posVendedor').value,duracion,unidadDuracion:$('resUnidad').value,
     anticipo,metodoAnticipo:$('resMetodo').value
   },r=>{
@@ -8332,6 +8374,7 @@ function guardarReservaPos(){
 
 function guardarPedido(){
   if(PEDIDO_PESTANA70_BUSY)return;
+  if(typeof validarPrecioCliente79==='function'&&!validarPrecioCliente79())return;
   if(!validarTasaPos())return;
   if(!carrito.length) return msg('mensajePos','Carrito vac\u00edo.','error');
   const t=total();
@@ -8339,7 +8382,7 @@ function guardarPedido(){
   api('guardarpedido',{
     moneda:$('posMoneda').value,tasaNegociada:tasaNegociadaPos(),
     items:JSON.stringify(carrito.map(x=>({codigo:x.codigo,cantidad:x.cantidad,precioVenta:Number(x.precioVenta??x.precio)||0,precioNivelId:x.precioNivelId||''}))),
-    cliente:$('posCliente').value,nit:$('posNit').value,descuento:t.desc,nota:$('posNota').value,vendedor:$('posVendedor').value
+    clienteId:typeof CLIENTE_POS_ID==='undefined'?'':CLIENTE_POS_ID,cliente:$('posCliente').value,nit:$('posNit').value,descuento:t.desc,nota:$('posNota').value,vendedor:$('posVendedor').value
   },r=>{
     terminarPedido70(ctx70,r);
   });
@@ -11144,7 +11187,7 @@ function cargarClientes(){
   api('clientes',{q:''},r=>{
     if(!r.ok) return msg('mensajeClientes',r.error,'error');
     CLIENTES_LISTA=r.clientes||[];
-    const rows=CLIENTES_LISTA.map((c,i)=>'<tr><td>'+esc(c.nombre)+'</td><td>'+esc(c.nit)+'</td><td>'+esc(c.whatsapp||c.telefono)+'</td><td>'+Q(c.saldo)+'</td><td>'+Q(c.limiteCredito)+'</td><td><button class="btnGris" onclick="editarClienteUI('+i+')">Editar</button> <button class="btnGris" onclick="eliminarClienteUI('+i+')">Eliminar</button></td></tr>').join('');
+    const rows=CLIENTES_LISTA.map((c,i)=>'<tr><td>'+esc(c.clienteId)+'<br>'+esc(c.nombre)+'</td><td>'+esc(c.nit)+'</td><td>'+esc(c.whatsapp||c.telefono)+'</td><td>'+Q(c.saldo)+'</td><td>'+Q(c.limiteCredito)+'</td><td><button class="btnGris" onclick="abrirCliente79('+i+')">Precio / historial</button> <button class="btnGris" onclick="editarClienteUI('+i+')">Editar</button> <button class="btnGris" onclick="eliminarClienteUI('+i+')">Eliminar</button></td></tr>').join('');
     $('listaClientes').innerHTML='<table class="tabla"><thead><tr><th>Cliente</th><th>NIT</th><th>Contacto</th><th>Saldo</th><th>L\u00edmite</th><th>Acciones</th></tr></thead><tbody>'+rows+'</tbody></table>';
   });
 }
@@ -13187,7 +13230,7 @@ function esc(v){
 </div>
 <script>
 (function(){
-  const APP_VERSION='2026.11.27-VISTAS-CENTRADAS-78';
+  const APP_VERSION='2026.12.05-CLIENTES-PRECIOS-79';
   window.APP_VERSION=APP_VERSION;
   if(!('serviceWorker' in navigator)) return;
   let waitingWorker=null;
