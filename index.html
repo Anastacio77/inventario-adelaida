@@ -96,6 +96,8 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 
 
 #vistaInventario.ajustes77-activo #productoCard > :not(#movimientoBox):not(#ajustesResumen77){display:none!important}
+
+#posClientesLista80[hidden]{display:none!important}.clienteOpcion80{display:block;width:100%;text-align:left;border-radius:0;background:white;color:#17253d;font-size:14px;font-weight:500;border-bottom:1px solid #eee;white-space:normal;overflow-wrap:anywhere}.clienteOpcion80:hover,.clienteOpcion80[aria-selected="true"]{background:#e8f1ff;color:#154e9b}
 </style>
 </head>
 <body>
@@ -242,8 +244,8 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
       <div id="carritoLista"></div>
       <div class="totales"><div class="lineaTotal"><span>Pares</span><strong id="posPares">0</strong></div><div class="lineaTotal"><span>Subtotal</span><strong id="posSubtotal">Q0.00</strong></div><div class="lineaTotal"><span>Promoci&#243;n</span><strong id="posPromocionVista">Q0.00</strong></div><div class="lineaTotal"><span>Descuento manual</span><strong id="posDescuentoVista">Q0.00</strong></div><div class="lineaTotal"><span>Total</span><span class="totalGrande" id="posTotal">Q0.00</span></div></div><div id="posPromoNombre" class="sub" style="margin-top:6px"></div>
       <div class="grid2">
-        <div><label>Codigo de cliente</label><div class="fila"><input id="posCodigoCliente79" placeholder="Escribir o escanear codigo de cliente" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarClienteCodigo79()}"><button class="btnGris" onclick="buscarClienteCodigo79()">Buscar cliente</button></div><label>Cliente guardado</label><select id="posClienteSelect" onchange="seleccionarClientePos()"><option value="">Cliente ocasional / escribir manualmente</option></select></div>
-        <div><label>Cliente</label><input id="posCliente" placeholder="Nombre del cliente" oninput="CLIENTE_POS_ID=''"></div>
+        <div><label>Codigo de cliente</label><div class="fila"><input id="posCodigoCliente79" placeholder="Escribir o escanear codigo de cliente" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarClienteCodigo79()}"><button class="btnGris" onclick="buscarClienteCodigo79()">Buscar cliente</button></div><label for="posClienteBuscar80">Cliente guardado</label><div id="posClienteBusqueda80" class="buscadorAuto"><input id="posClienteBuscar80" autocomplete="off" placeholder="Escriba el nombre del cliente" role="combobox" aria-autocomplete="list" aria-controls="posClientesLista80" aria-expanded="false" oninput="abrirBusquedaCliente80()" onfocus="abrirBusquedaCliente80()" onkeydown="teclaCliente80(event)"><div id="posClientesLista80" class="listaSugerencias" role="listbox" aria-label="Clientes encontrados" hidden></div></div><small id="posClienteEstado80" class="sub">Sin cliente guardado. Puede ingresar los datos manualmente.</small><select id="posClienteSelect" hidden aria-hidden="true" tabindex="-1" onchange="seleccionarClientePos()"><option value="">Cliente ocasional / escribir manualmente</option></select></div>
+        <div><label>Cliente</label><input id="posCliente" placeholder="Nombre del cliente" oninput="CLIENTE_POS_ID='';sincronizarCliente80(true)"></div>
         <div><label>NIT</label><input id="posNit" placeholder="CF o NIT"></div>
         <div><label>Tel&#233;fono</label><input id="posTelefono" placeholder="Opcional"></div>
         <div><label>WhatsApp</label><input id="posWhatsapp" placeholder="Opcional"></div>
@@ -1578,7 +1580,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 </div>
 
 <script>
-const VERSION_SISTEMA_UI='2026.12.05-CLIENTES-PRECIOS-79';
+const VERSION_SISTEMA_UI='2026.12.05-CLIENTES-CODIGOS-80';
 const DEFAULT_API_URL='https://script.google.com/macros/s/AKfycbwC8_lht-8da6pd_uaH7XtJRUjWURRgRZCNDusJke6oRv6ek86Ta5al0mtN73pK7ugaSQ/exec';
 let API_URL=localStorage.getItem('adelaida_api_url')||DEFAULT_API_URL;
 if(!localStorage.getItem('adelaida_api_url')){
@@ -3896,6 +3898,7 @@ function renderCarrito(){
 
   l.innerHTML='';
   cargarPreciosCarrito();
+  if(typeof sincronizarCliente80==='function')sincronizarCliente80();
   if(typeof aplicarPrecioCliente79==='function')carrito.forEach(x=>aplicarPrecioCliente79(x));
 
   let pares=0;
@@ -7883,6 +7886,7 @@ function limpiarFormularioPedidoPos(){
   renderCarrito();
 
   CLIENTE_POS_ID='';
+  if(typeof sincronizarCliente80==='function')sincronizarCliente80(true);
 
   if($('posClienteSelect')){
     $('posClienteSelect').value='';
@@ -8167,6 +8171,7 @@ function limpiarPosDespues(){
   carrito=[]; renderCarrito();
   BORRADOR_POS_ACTUAL_ID='';
   CLIENTE_POS_ID='';
+  sincronizarCliente80(true);
   if($('posClienteSelect')) $('posClienteSelect').value='';
   ['posCliente','posNit','posTelefono','posWhatsapp','posDireccion','posNota'].forEach(id=>{if($(id)) $(id).value='';});
   $('posDescuento').value=0;
@@ -8187,10 +8192,54 @@ function cargarClientesPos(forzar=false,seleccionarId=''){
     const actual=seleccionarId||CLIENTE_POS_ID||s.value;
     s.innerHTML='<option value="">Cliente ocasional / escribir manualmente</option>';
     CLIENTES_POS.sort((a,b)=>String(a.nombre||'').localeCompare(String(b.nombre||''),undefined,{numeric:true,sensitivity:'base'}))
-      .forEach(c=>s.add(new Option([c.clienteId,c.nombre,c.nit?'NIT '+c.nit:'',c.whatsapp||c.telefono||''].filter(Boolean).join(' \u00b7 '),c.clienteId)));
+      .forEach(c=>s.add(new Option([c.codigoCliente||c.clienteId,c.nombre,c.nit?'NIT '+c.nit:'',c.whatsapp||c.telefono||''].filter(Boolean).join(' \u00b7 '),c.clienteId)));
     if(actual&&[...s.options].some(o=>o.value===actual)){s.value=actual;seleccionarClientePos();}
+    sincronizarCliente80();
   });
 }
+
+const CLIENTE_BUSQUEDA80={filas:[],activo:-1};
+function normalizarCliente80(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
+function coincidenciasClientes80(q){
+ const partes=normalizarCliente80(q).split(/\s+/).filter(Boolean);
+ return CLIENTES_POS.filter(c=>partes.every(p=>normalizarCliente80([c.nombre,c.codigoCliente,c.clienteId,c.nit,c.telefono,c.whatsapp].join(' ')).includes(p))).sort((a,b)=>{
+  const n=normalizarCliente80(q),pa=normalizarCliente80(a.nombre).startsWith(n)?0:1,pb=normalizarCliente80(b.nombre).startsWith(n)?0:1;
+  return pa-pb||String(a.nombre||'').localeCompare(String(b.nombre||''),undefined,{sensitivity:'base'});
+ }).slice(0,20);
+}
+function cerrarBusquedaCliente80(){const lista=$('posClientesLista80'),input=$('posClienteBuscar80');if(lista)lista.hidden=true;if(input){input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');}CLIENTE_BUSQUEDA80.activo=-1;}
+function sincronizarCliente80(forzar=false){
+ const input=$('posClienteBuscar80'),estado=$('posClienteEstado80');if(!input||!estado)return;
+ const id=String(CLIENTE_POS_ID||''),c=CLIENTES_POS.find(c=>String(c.clienteId)===id);
+ estado.textContent=c?'Seleccionado: '+c.nombre+' | '+(c.codigoCliente||c.clienteId):'Sin cliente guardado. Puede ingresar los datos manualmente.';
+ if(forzar||input.dataset.cliente80!==id){input.value=c?c.nombre:'';input.dataset.cliente80=id;cerrarBusquedaCliente80();}
+ if(!id&&$('posClienteSelect'))$('posClienteSelect').value='';
+}
+function elegirClienteBusqueda80(id){
+ if(id&&!CLIENTES_POS.some(c=>String(c.clienteId)===id))return;
+ $('posClienteSelect').value=id;seleccionarClientePos();sincronizarCliente80(true);cerrarBusquedaCliente80();
+}
+function abrirBusquedaCliente80(){
+ const input=$('posClienteBuscar80'),lista=$('posClientesLista80');if(!input||!lista)return;
+ lista.replaceChildren();CLIENTE_BUSQUEDA80.filas=coincidenciasClientes80(input.value);CLIENTE_BUSQUEDA80.activo=-1;
+ const agregar=(id,texto,indice)=>{const b=document.createElement('button');b.type='button';b.id='clienteOpcion80_'+indice;b.className='clienteOpcion80';b.setAttribute('role','option');b.setAttribute('aria-selected','false');b.tabIndex=-1;b.textContent=texto;b.onmousedown=e=>e.preventDefault();b.onclick=()=>elegirClienteBusqueda80(id);lista.appendChild(b);};
+ CLIENTE_BUSQUEDA80.filas.forEach((c,i)=>agregar(String(c.clienteId),[c.nombre,c.codigoCliente||c.clienteId,c.nit?'NIT '+c.nit:'',c.telefono||c.whatsapp||''].filter(Boolean).join(' | '),i));
+ if(!CLIENTE_BUSQUEDA80.filas.length){const vacio=document.createElement('p');vacio.className='sub';vacio.textContent='No hay clientes que coincidan. Puede usar los datos manuales o crear un cliente.';lista.appendChild(vacio);}
+ agregar('','Cliente ocasional / escribir manualmente',CLIENTE_BUSQUEDA80.filas.length);
+ lista.hidden=false;input.setAttribute('aria-expanded','true');input.removeAttribute('aria-activedescendant');
+}
+function teclaCliente80(e){
+ const lista=$('posClientesLista80'),input=$('posClienteBuscar80');
+ if(e.key==='Escape'){e.preventDefault();cerrarBusquedaCliente80();return;}
+ if(e.key==='Tab'){cerrarBusquedaCliente80();return;}
+ if(!['ArrowDown','ArrowUp','Enter'].includes(e.key))return;
+ e.preventDefault();if(lista.hidden){abrirBusquedaCliente80();if(e.key==='Enter')return;}
+ const opciones=[...lista.querySelectorAll('button')];if(!opciones.length)return;
+ if(e.key==='Enter'){if(CLIENTE_BUSQUEDA80.activo>=0)opciones[CLIENTE_BUSQUEDA80.activo].click();else if(CLIENTE_BUSQUEDA80.filas.length===1)opciones[0].click();return;}
+ CLIENTE_BUSQUEDA80.activo=CLIENTE_BUSQUEDA80.activo<0?(e.key==='ArrowDown'?0:opciones.length-1):(CLIENTE_BUSQUEDA80.activo+(e.key==='ArrowDown'?1:-1)+opciones.length)%opciones.length;
+ opciones.forEach((b,i)=>{const activo=i===CLIENTE_BUSQUEDA80.activo;b.setAttribute('aria-selected',String(activo));if(activo){input.setAttribute('aria-activedescendant',b.id);b.scrollIntoView({block:'nearest'});}});
+}
+document.addEventListener('click',e=>{const box=$('posClienteBusqueda80');if(box&&!box.contains(e.target))cerrarBusquedaCliente80();});
 
 let CLI79_ACTUAL='',CLI79_REV=0;
 function clientePreferido79(){return CLIENTES_POS.find(c=>String(c.clienteId)===String(CLIENTE_POS_ID));}
@@ -8205,13 +8254,13 @@ function aplicarPrecioCliente79(x,forzar=false){
 }
 function validarPrecioCliente79(){const c=clientePreferido79();if(c&&c.nivelPrecio&&carrito.some(x=>!x.preciosVenta||x.preciosCargando)){msg('mensajePos','Espere a que se carguen los precios del cliente antes de continuar.','info');return false;}return true;}
 function buscarClienteCodigo79(){
- const codigo=$('posCodigoCliente79').value.trim().toUpperCase(),c=CLIENTES_POS.find(c=>String(c.clienteId).toUpperCase()===codigo);
+ const codigo=$('posCodigoCliente79').value.trim().toUpperCase(),c=CLIENTES_POS.find(c=>String(c.codigoCliente||'').toUpperCase()===codigo||String(c.clienteId).toUpperCase()===codigo);
  if(!c)return msg('mensajePos','Codigo de cliente no encontrado. Actualice clientes.','error');
  $('posClienteSelect').value=c.clienteId;seleccionarClientePos();$('posCodigoCliente79').value='';
 }
 function abrirCliente79(i){
  const c=CLIENTES_LISTA[i];if(!c)return;CLI79_ACTUAL=c.clienteId;const rev=++CLI79_REV;
- const panel=$('cliente79Panel');panel.hidden=false;$('cliente79Titulo').textContent=c.nombre+' | Codigo: '+c.clienteId;$('cliente79Saldo').textContent='Saldo de credito: '+Q(c.saldo);
+ const panel=$('cliente79Panel');panel.hidden=false;$('cliente79Titulo').textContent=c.nombre+' | Codigo: '+(c.codigoCliente||c.clienteId);$('cliente79Saldo').textContent='Saldo de credito: '+Q(c.saldo);
  $('cliente79Guardar').hidden=SESION.rol!=='ADMIN';$('cliente79Nivel').disabled=SESION.rol!=='ADMIN';
  $('cliente79Nivel').innerHTML='<option value="">Precio unitario / predeterminado</option>';
  api('nivelesprecios',{},r=>{if(rev!==CLI79_REV||!r||!r.ok)return;(r.niveles||[]).forEach(n=>$('cliente79Nivel').add(new Option(n.nombre,n.id)));$('cliente79Nivel').value=c.nivelPrecio||'';});
@@ -8231,6 +8280,7 @@ function consultarHistorialCliente79(offset=0){
 function seleccionarClientePos(){
   const id=$('posClienteSelect')?$('posClienteSelect').value:'';
   CLIENTE_POS_ID=id;
+  sincronizarCliente80(true);
   if(!id){carrito.forEach(x=>aplicarPrecioCliente79(x,true));renderCarrito();return;}
   const c=CLIENTES_POS.find(x=>x.clienteId===id);
   if(!c) return;
@@ -11187,7 +11237,7 @@ function cargarClientes(){
   api('clientes',{q:''},r=>{
     if(!r.ok) return msg('mensajeClientes',r.error,'error');
     CLIENTES_LISTA=r.clientes||[];
-    const rows=CLIENTES_LISTA.map((c,i)=>'<tr><td>'+esc(c.clienteId)+'<br>'+esc(c.nombre)+'</td><td>'+esc(c.nit)+'</td><td>'+esc(c.whatsapp||c.telefono)+'</td><td>'+Q(c.saldo)+'</td><td>'+Q(c.limiteCredito)+'</td><td><button class="btnGris" onclick="abrirCliente79('+i+')">Precio / historial</button> <button class="btnGris" onclick="editarClienteUI('+i+')">Editar</button> <button class="btnGris" onclick="eliminarClienteUI('+i+')">Eliminar</button></td></tr>').join('');
+    const rows=CLIENTES_LISTA.map((c,i)=>'<tr><td>'+esc(c.codigoCliente||c.clienteId)+'<br>'+esc(c.nombre)+'</td><td>'+esc(c.nit)+'</td><td>'+esc(c.whatsapp||c.telefono)+'</td><td>'+Q(c.saldo)+'</td><td>'+Q(c.limiteCredito)+'</td><td><button class="btnGris" onclick="abrirCliente79('+i+')">Precio / historial</button> <button class="btnGris" onclick="editarClienteUI('+i+')">Editar</button> <button class="btnGris" onclick="eliminarClienteUI('+i+')">Eliminar</button></td></tr>').join('');
     $('listaClientes').innerHTML='<table class="tabla"><thead><tr><th>Cliente</th><th>NIT</th><th>Contacto</th><th>Saldo</th><th>L\u00edmite</th><th>Acciones</th></tr></thead><tbody>'+rows+'</tbody></table>';
   });
 }
@@ -13230,7 +13280,7 @@ function esc(v){
 </div>
 <script>
 (function(){
-  const APP_VERSION='2026.12.05-CLIENTES-PRECIOS-79';
+  const APP_VERSION='2026.12.05-CLIENTES-CODIGOS-80';
   window.APP_VERSION=APP_VERSION;
   if(!('serviceWorker' in navigator)) return;
   let waitingWorker=null;
