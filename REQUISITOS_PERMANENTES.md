@@ -152,3 +152,9 @@ El archivo Apps Script se distribuye en el paquete privado; no publicar credenci
 - PreferenciasClientes: nivel por cliente editable solo ADMIN; aplicar nivel por producto en POS, preservar manual ADMIN y controles originales. Esperar precios antes de cobrar. Fallback unitario con aviso si falta nivel o queda bajo costo.
 - Historial solo por ID, sin inferir nombres ni C/F; sucursal autorizada y todas solo ADMIN; total comprado suma ventas, no pedidos. Credito por ID distingue homonimos.
 - No migrar historiales ambiguos ni modificar precios de documentos ya guardados. Conservar versiones anteriores y usar pruebas ficticias.
+
+
+## 80 - Buscador y codigos cortos de clientes
+- Cliente guardado como buscador incremental por nombre/codigo/contacto, sin tildes, clic/teclado y homonimos distinguibles. Mantener selector/IDs internos, precios y borradores, sin asignar automaticamente al escribir.
+- Alias persistentes C000001, C000002... en CodigosClientes; nunca sustituir ClienteId ni renumerar/reutilizar codigos eliminados. Asignar bajo bloqueo, reanudar sin duplicados y bloquear metadatos inconsistentes.
+- Mostrar/buscar codigos cortos en lista, perfil y POS, conservando busqueda por ID antiguo. No modificar compras, creditos ni preferencias por la asignacion.
