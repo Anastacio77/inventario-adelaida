@@ -1582,7 +1582,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 </div>
 
 <script>
-const VERSION_SISTEMA_UI='2026.12.06-PROVEEDOR-ORIGEN-81';
+const VERSION_SISTEMA_UI='2026.12.06-VERIFICAR-CARGA-82';
 const DEFAULT_API_URL='https://script.google.com/macros/s/AKfycbwC8_lht-8da6pd_uaH7XtJRUjWURRgRZCNDusJke6oRv6ek86Ta5al0mtN73pK7ugaSQ/exec';
 let API_URL=localStorage.getItem('adelaida_api_url')||DEFAULT_API_URL;
 if(!localStorage.getItem('adelaida_api_url')){
@@ -13283,7 +13283,7 @@ function esc(v){
 </div>
 <script>
 (function(){
-  const APP_VERSION='2026.12.06-PROVEEDOR-ORIGEN-81';
+  const APP_VERSION='2026.12.06-VERIFICAR-CARGA-82';
   window.APP_VERSION=APP_VERSION;
   if(!('serviceWorker' in navigator)) return;
   let waitingWorker=null;
@@ -13409,6 +13409,7 @@ async function bmRecuperar(){
  }catch(e){bmMsg(e.message,true);}finally{BM_BUSY=false;bmRender();}
 }
 function bmLimpiarFormulario(){
+ if($('bmDiagnostico82'))$('bmDiagnostico82').remove();
  const precios=BM.precios||[];
  BM={filas:[],id:'',enviado:false,finalizado:false,sucursal:'',opciones:null,precios};
  ['bmPegado','bmArchivo','bmLote','bmNota','bmProveedor','bmProveedorOrigen81','bmMarca','bmModelo','bmColor','bmTallas','bmCantidades'].forEach(id=>{if($(id))$(id).value='';});
@@ -13667,10 +13668,29 @@ function bmCompletar(r){
   bmMsg(r.numeroCompra?'Orden '+r.numeroCompra+' creada. Formulario listo para otra carga. Recibala en Compras para sumar inventario.':r.mensaje+' Formulario listo para otra carga.');
   cargarResumen();
 }
+async function bmVerificarInicial82(){
+ const id=BM.id,suc=BM.sucursal,token=TOKEN;
+ bmMsg('Verificando los lotes y movimientos originales. No se volveran a sumar unidades.');
+ let r=await bmCall('verificarinicial82',{id,sucursal:suc,modo:'INICIAL',cerrar:'NO'});
+ if(token!==TOKEN||id!==BM.id||suc!==SUCURSAL)throw Error('Cambio la sesion o sucursal. Vuelva a consultar la MISMA carga.');
+ const anterior=$('bmDiagnostico82');if(anterior)anterior.remove();
+ if(r.estado==='EJECUTANDO')throw Error(r.mensaje);
+ if(r.estado==='COMPLETADO'){bmCompletar(r.resultado);return true;}
+ if(r.estado==='VERIFICADO'){
+  if(!confirm(r.referencias+' referencias y '+r.unidades+' unidades originales verificadas. Confirmar cierre sin volver a sumar inventario?'))throw Error('Cierre sin confirmar. Conserve el ID '+id+'; no cree otra carga.');
+  r=await bmCall('verificarinicial82',{id,sucursal:suc,modo:'INICIAL',cerrar:'SI'});
+  if(token!==TOKEN||id!==BM.id||suc!==SUCURSAL)throw Error('Cambio la sesion o sucursal. Consulte la misma carga.');
+  if(r.estado==='COMPLETADO'){bmCompletar(r.resultado);return true;}
+ }
+ const panel=document.createElement('div');panel.id='bmDiagnostico82';panel.style.overflow='auto';panel.innerHTML='<h4>Verificacion de la carga '+esc(id)+'</h4><p>'+esc(r.mensaje)+'</p><p>'+esc((r.problemas||[]).join(' | '))+'</p><table class="tabla"><tr><th>Codigo</th><th>Cantidad original</th><th>Lotes</th><th>Movimientos</th><th>Resultado</th></tr>'+(r.detalle||[]).map(x=>'<tr><td>'+esc(x.codigo)+'</td><td>'+x.cantidad+'</td><td>'+x.lotes+'</td><td>'+x.movimientos+'</td><td>'+esc(x.verificado?'Verificado':x.errores.join('; '))+'</td></tr>').join('')+'</table>';
+ $('bmResumen').after(panel);throw Error(r.mensaje||'La carga requiere revision. No se duplico inventario.');
+}
+
 async function bmConsultar(){
   const r=await bmCall('masivoestado',{id:BM.id,sucursal:BM.sucursal,modo:BM.opciones.modo});
   if(r.estado==='COMPLETADO'){bmCompletar(r.resultado);return true;}
   BM.preparadas=r.preparadas||[];
+  if(r.estado==='EN_PROCESO'&&BM.opciones.modo==='INICIAL')return await bmVerificarInicial82();
   if(r.estado==='EN_PROCESO'&&BM.opciones.modo!=='CATALOGO')throw Error('La carga sigue en proceso o requiere revisi\u00f3n. Conserve el ID '+BM.id+' y consulte esta misma carga nuevamente.');
   return false;
 }
