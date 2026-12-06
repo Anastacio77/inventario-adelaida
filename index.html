@@ -511,6 +511,8 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
         <div><label>Lote com&#250;n (existencia inicial)</label><input id="bmLote" placeholder="Autom&#225;tico si queda vac&#237;o"></div>
         <div><label>Observaci&#243;n</label><input id="bmNota" maxlength="200"></div>
       </div>
+      <div id="bmOrigen81" hidden><label>Proveedor de origen (opcional)</label><select id="bmProveedorOrigen81"></select><button type="button" onclick="cargarProveedoresOrigen81()">Actualizar proveedores</button><p class="sub">Vincula los lotes de existencia anterior al proveedor. No crea compra, pago ni deuda.</p></div>
+      <details id="origen81Panel" hidden><summary>Vincular proveedor a una carga inicial ya completada (administrador)</summary><label>ID de carga IM-...</label><input id="origen81Id" oninput="origen81Invalidar()"><label>Proveedor de origen</label><select id="origen81Proveedor" onchange="origen81Invalidar()"></select><button type="button" onclick="cargarProveedoresOrigen81()">Cargar proveedores</button><button id="origen81Revisar" type="button" onclick="vincularOrigen81(false)">Revisar carga</button><button id="origen81Aplicar" type="button" hidden onclick="vincularOrigen81(true)">Vincular proveedor sin sumar inventario</button><div id="origen81Mensaje" role="status" aria-live="polite"></div><div id="origen81Resumen" style="overflow:auto"></div></details>
       <div id="bmCompra" class="oculto grid2"><div><label>Flete Q (solo costo)</label><input id="bmFlete" oninput="bmRender()" type="number" min="0" step="0.01" value="0"></div>
         <div><label>Proveedor</label><select id="bmProveedor" onchange="bmCargarModelosProveedor()"></select><button onclick="bmProveedores()">Cargar proveedores</button></div>
         <div><label>Condici&#243;n de pago</label><select id="bmPago"><option value="CONTADO">Contado</option><option value="CREDITO">Cr&#233;dito</option></select><label>D&#237;as de cr&#233;dito</label><input id="bmDias" type="number" min="1" value="30"></div>
@@ -1580,7 +1582,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 </div>
 
 <script>
-const VERSION_SISTEMA_UI='2026.12.05-CLIENTES-CODIGOS-80';
+const VERSION_SISTEMA_UI='2026.12.06-PROVEEDOR-ORIGEN-81';
 const DEFAULT_API_URL='https://script.google.com/macros/s/AKfycbwC8_lht-8da6pd_uaH7XtJRUjWURRgRZCNDusJke6oRv6ek86Ta5al0mtN73pK7ugaSQ/exec';
 let API_URL=localStorage.getItem('adelaida_api_url')||DEFAULT_API_URL;
 if(!localStorage.getItem('adelaida_api_url')){
@@ -7396,6 +7398,7 @@ function buscarTrazabilidad(){
         '<th>Actual</th>'+
         '<th>Tipo</th>'+
         '<th>Escala</th>'+
+        '<th>Proveedor de origen</th>'+
         '</tr>'+
         '</thead>'+
         '<tbody>';
@@ -7420,7 +7423,7 @@ function buscarTrazabilidad(){
           '</td>'+
           '<td>'+
           esc(x.escala||'')+
-          '</td>'+
+          '</td><td>'+esc(x.proveedorOrigen||'Sin vincular')+'</td>'+
           '</tr>';
       });
 
@@ -13280,7 +13283,7 @@ function esc(v){
 </div>
 <script>
 (function(){
-  const APP_VERSION='2026.12.05-CLIENTES-CODIGOS-80';
+  const APP_VERSION='2026.12.06-PROVEEDOR-ORIGEN-81';
   window.APP_VERSION=APP_VERSION;
   if(!('serviceWorker' in navigator)) return;
   let waitingWorker=null;
@@ -13408,7 +13411,7 @@ async function bmRecuperar(){
 function bmLimpiarFormulario(){
  const precios=BM.precios||[];
  BM={filas:[],id:'',enviado:false,finalizado:false,sucursal:'',opciones:null,precios};
- ['bmPegado','bmArchivo','bmLote','bmNota','bmProveedor','bmMarca','bmModelo','bmColor','bmTallas','bmCantidades'].forEach(id=>{if($(id))$(id).value='';});
+ ['bmPegado','bmArchivo','bmLote','bmNota','bmProveedor','bmProveedorOrigen81','bmMarca','bmModelo','bmColor','bmTallas','bmCantidades'].forEach(id=>{if($(id))$(id).value='';});
  ['bmFlete','bmCosto','bmPrecio'].forEach(id=>{if($(id))$(id).value='0';});
  if($('bmPago'))$('bmPago').value='CONTADO';if($('bmDias'))$('bmDias').value='30';
  BM_CATALOGO_PROVEEDOR=[];BM_PROVEEDOR_CARGADO='';bmDraft();
@@ -13424,7 +13427,34 @@ function bmRecepcionCompletada(numero){
  try{const r=JSON.parse(localStorage.getItem(bmKey()+'-ultima-compra')||'null');if(r&&r.numeroCompra===numero)bmUltimaCompra({...r,recibida:true});}catch(e){}
 }
 function bmNueva(){if(BM_BUSY)return;if(BM.enviado&&!BM.finalizado&&BM.confirmado)return bmMsg('Primero reanude y confirme la carga pendiente; no la duplique.',true);bmLimpiarFormulario();bmRender();bmMsg('Nueva carga lista.');}
-function bmModoUI(){const modo=$('bmModo').value,c=modo==='COMPRA';$('bmCompra').classList.toggle('oculto',!c);$('bmLote').disabled=modo==='CATALOGO';$('bmExplica').textContent=modo==='CATALOGO'?'Crea referencias en el cat\u00e1logo maestro desde Bodega Principal. No agrega existencias ni crea compras. La cantidad se ignora; los productos existentes se conservan sin modificar.':c?'Se creara un borrador en la sucursal seleccionada. Revise y marque Enviada desde Compras antes de recibir mercancia.':'Se sumar\u00e1n las cantidades como EXISTENCIA ANTERIOR. Los productos nuevos se crean desde Bodega Principal.';$('bmPreciosPanel').classList.toggle('oculto',!['CATALOGO','COMPRA'].includes(modo));if(c)bmProveedores();bmRender();}
+let ORIGEN81_BUSY=false,ORIGEN81_FIRMA='';
+function origen81Invalidar(){ORIGEN81_FIRMA='';$('origen81Aplicar').hidden=true;}
+function cargarProveedoresOrigen81(){
+ const token=TOKEN;api('proveedores',{q:''},r=>{if(TOKEN!==token)return;if(!r||!r.ok){$('bmProveedorOrigen81').dataset.cargado81='';bmMsg(r&&r.error||'No se pudo cargar proveedores. Use Actualizar proveedores.',true);return;}['bmProveedorOrigen81','origen81Proveedor'].forEach(id=>{const el=$(id),prev=id==='bmProveedorOrigen81'&&BM.enviado&&BM.opciones?BM.opciones.proveedorOrigenId||'':el.value;el.innerHTML='<option value="">Sin proveedor de origen</option>';(r.proveedores||[]).forEach(p=>el.add(new Option(p.nombre,p.proveedorId)));if([...el.options].some(o=>o.value===prev))el.value=prev;el.dataset.cargado81='SI';});});
+}
+function actualizarOrigen81(){
+ const modo=$('bmModo').value,box=$('bmOrigen81');if(!box)return;box.hidden=modo!=='INICIAL';$('bmProveedorOrigen81').disabled=BM_BUSY||BM.enviado;
+ $('origen81Panel').hidden=!SESION||SESION.rol!=='ADMIN';
+ if(modo==='INICIAL'&&!$('bmProveedorOrigen81').dataset.cargado81){$('bmProveedorOrigen81').dataset.cargado81='CARGANDO';cargarProveedoresOrigen81();}
+}
+async function vincularOrigen81(guardar=false){
+ if(ORIGEN81_BUSY||!SESION||SESION.rol!=='ADMIN')return;
+ const p={id:$('origen81Id').value.trim(),proveedorId:$('origen81Proveedor').value,sucursal:SUCURSAL},token=TOKEN,usuario=SESION.usuario,firma=JSON.stringify({...p,usuario});
+ if(!p.id||!p.proveedorId)return msg('origen81Mensaje','Indique ID de carga y proveedor de origen.','error');
+ if(guardar&&firma!==ORIGEN81_FIRMA)return msg('origen81Mensaje','Revise primero la carga y el proveedor.','error');
+ if(guardar&&!confirm('Vincular carga '+p.id+' al proveedor seleccionado, sin sumar inventario ni crear deuda?'))return;
+ ORIGEN81_BUSY=true;$('origen81Revisar').disabled=true;$('origen81Aplicar').disabled=true;msg('origen81Mensaje',guardar?'Vinculando proveedor de origen...':'Consultando lotes de la carga...','info');
+ try{
+  const r=await bmCall('vincularorigeninicial',{...p,guardar:guardar?'SI':'NO'});
+  if(token!==TOKEN||!SESION||SESION.usuario!==usuario||p.sucursal!==SUCURSAL)return;
+  if(firma!==JSON.stringify({id:$('origen81Id').value.trim(),proveedorId:$('origen81Proveedor').value,sucursal:SUCURSAL,usuario:SESION.usuario})){origen81Invalidar();return;}
+  $('origen81Resumen').innerHTML='<p><b>'+esc(r.proveedor)+'</b> | '+r.referencias+' referencias | '+r.unidades+' unidades</p><p>'+esc(r.id)+' | '+esc(r.sucursal)+'</p><table class="tabla"><tr><th>Codigo</th><th>Lote</th><th>Cantidad inicial</th></tr>'+r.muestra.map(x=>'<tr><td>'+esc(x.codigo)+'</td><td>'+esc(x.lote)+'</td><td>'+x.cantidad+'</td></tr>').join('')+'</table>';
+  msg('origen81Mensaje',r.mensaje,'ok');if(guardar)origen81Invalidar();else{ORIGEN81_FIRMA=firma;$('origen81Aplicar').hidden=false;}
+ }catch(e){msg('origen81Mensaje',e.message+' Puede consultar/vincular la MISMA carga y proveedor; nunca vuelve a sumar unidades.','error');}
+ finally{ORIGEN81_BUSY=false;$('origen81Revisar').disabled=false;$('origen81Aplicar').disabled=false;}
+}
+
+function bmModoUI(){const modo=$('bmModo').value,c=modo==='COMPRA';$('bmCompra').classList.toggle('oculto',!c);$('bmLote').disabled=modo==='CATALOGO';$('bmExplica').textContent=modo==='CATALOGO'?'Crea referencias en el cat\u00e1logo maestro desde Bodega Principal. No agrega existencias ni crea compras. La cantidad se ignora; los productos existentes se conservan sin modificar.':c?'Se creara un borrador en la sucursal seleccionada. Revise y marque Enviada desde Compras antes de recibir mercancia.':'Se sumar\u00e1n las cantidades como EXISTENCIA ANTERIOR. Los productos nuevos se crean desde Bodega Principal.';$('bmPreciosPanel').classList.toggle('oculto',!['CATALOGO','COMPRA'].includes(modo));if(c)bmProveedores();bmRender();if(typeof actualizarOrigen81==='function')actualizarOrigen81();}
 
 let BM_NIVELES=[];
 async function bmCargarPrecios(){
@@ -13619,9 +13649,9 @@ function bmCostoConFlete(x){
 function bmRender(){
   bmRenderPrecios();
   $('bmDestino').value=SUCURSAL;
-  const optMap={modo:'bmModo',lote:'bmLote',nota:'bmNota',proveedorId:'bmProveedor',condicionPago:'bmPago',diasCredito:'bmDias',flete:'bmFlete'};
+  const optMap={proveedorOrigenId:'bmProveedorOrigen81',modo:'bmModo',lote:'bmLote',nota:'bmNota',proveedorId:'bmProveedor',condicionPago:'bmPago',diasCredito:'bmDias',flete:'bmFlete'};
   Object.entries(optMap).forEach(([k,id])=>{if(BM.enviado&&BM.opciones&&id!=='bmProveedor')$(id).value=BM.opciones[k];$(id).disabled=BM.enviado||BM_BUSY;});
-  $('bmCompra').classList.toggle('oculto',$('bmModo').value!=='COMPRA');
+  $('bmCompra').classList.toggle('oculto',$('bmModo').value!=='COMPRA');if(typeof actualizarOrigen81==='function')actualizarOrigen81();
   $('bmGuardar').disabled=BM_BUSY||BM.finalizado||!BM.filas.length;
   $('bmGuardar').textContent=BM.enviado?'Reanudar / consultar la misma carga':'Validar y guardar carga';
   $('bmResumen').textContent=BM.filas.length+' referencias \u00b7 '+BM.filas.reduce((s,x)=>s+(Number.isFinite(bmNumero(x.cantidad))?bmNumero(x.cantidad):0),0)+' unidades'+(BM.id?' \u00b7 ID '+BM.id:'');
@@ -13673,7 +13703,7 @@ async function bmResolverCodigos(){
 async function bmGuardar(){
   if(BM_BUSY||BM.finalizado)return;
   try{
-    if(!BM.enviado){BM_BUSY=true;bmRender();await bmResolverXML();await bmResolverCodigos();const filas=bmValidar();if(!filas.length)throw Error('Agregue filas.');const opts={modo:$('bmModo').value,lote:$('bmLote').value,nota:$('bmNota').value,proveedorId:$('bmProveedor').value,condicionPago:$('bmPago').value,diasCredito:$('bmDias').value,flete:$('bmFlete').value,precios:['CATALOGO','COMPRA'].includes($('bmModo').value)?JSON.stringify(bmLeerPrecios()):'[]'};if(opts.modo==='COMPRA'&&!opts.proveedorId)throw Error('Seleccione proveedor.');BM.filas=filas;BM.id='IM-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));BM.sucursal=SUCURSAL;BM.opciones=opts;BM.enviado=true;bmDraft();}
+    if(!BM.enviado){BM_BUSY=true;bmRender();await bmResolverXML();await bmResolverCodigos();const filas=bmValidar();if(!filas.length)throw Error('Agregue filas.');const opts={proveedorOrigenId:$('bmModo').value==='INICIAL'?$('bmProveedorOrigen81').value:'',modo:$('bmModo').value,lote:$('bmLote').value,nota:$('bmNota').value,proveedorId:$('bmProveedor').value,condicionPago:$('bmPago').value,diasCredito:$('bmDias').value,flete:$('bmFlete').value,precios:['CATALOGO','COMPRA'].includes($('bmModo').value)?JSON.stringify(bmLeerPrecios()):'[]'};if(opts.modo==='COMPRA'&&!opts.proveedorId)throw Error('Seleccione proveedor.');BM.filas=filas;BM.id='IM-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));BM.sucursal=SUCURSAL;BM.opciones=opts;BM.enviado=true;bmDraft();}
     if(SUCURSAL!==BM.sucursal)throw Error('Vuelva a la sucursal '+BM.sucursal+' para continuar.');
     BM_BUSY=true;bmRender();
     bmMsg('Consultando filas pendientes\u2026');if(await bmConsultar())return;
