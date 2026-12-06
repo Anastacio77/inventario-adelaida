@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adelaida-pos-2026.12.05-CLIENTES-CODIGOS-80';
+const CACHE_NAME = 'adelaida-pos-2026.12.06-PROVEEDOR-ORIGEN-81';
 const CORE = ['./', './index.html', './manifest.webmanifest', './html2pdf.bundle.min.js'];
 
 self.addEventListener('install', event => {
