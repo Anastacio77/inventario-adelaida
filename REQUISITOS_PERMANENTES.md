@@ -158,3 +158,9 @@ El archivo Apps Script se distribuye en el paquete privado; no publicar credenci
 - Cliente guardado como buscador incremental por nombre/codigo/contacto, sin tildes, clic/teclado y homonimos distinguibles. Mantener selector/IDs internos, precios y borradores, sin asignar automaticamente al escribir.
 - Alias persistentes C000001, C000002... en CodigosClientes; nunca sustituir ClienteId ni renumerar/reutilizar codigos eliminados. Asignar bajo bloqueo, reanudar sin duplicados y bloquear metadatos inconsistentes.
 - Mostrar/buscar codigos cortos en lista, perfil y POS, conservando busqueda por ID antiguo. No modificar compras, creditos ni preferencias por la asignacion.
+
+
+## 81 - Proveedor de origen en existencia inicial
+- Campo opcional de proveedor para nuevas cargas INICIAL; relacion por carga/sucursal/codigo/lote con cantidad, usuario y fecha, incluida en rollback. No crear compra, pago, CXP ni cambiar proveedor preferido.
+- ADMIN puede revisar y vincular una carga inicial completada por ID, verificando lotes/cantidades originales; solo metadatos, sin reingresar stock. Repetir mismo proveedor es idempotente; otro proveedor o datos ambiguos se bloquean sin sobrescribir.
+- Mostrar origen en trazabilidad y considerar la relacion para prioridad por proveedor en Compras, conservando asociaciones previas.
