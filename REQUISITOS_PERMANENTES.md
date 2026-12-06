@@ -164,3 +164,9 @@ El archivo Apps Script se distribuye en el paquete privado; no publicar credenci
 - Campo opcional de proveedor para nuevas cargas INICIAL; relacion por carga/sucursal/codigo/lote con cantidad, usuario y fecha, incluida en rollback. No crear compra, pago, CXP ni cambiar proveedor preferido.
 - ADMIN puede revisar y vincular una carga inicial completada por ID, verificando lotes/cantidades originales; solo metadatos, sin reingresar stock. Repetir mismo proveedor es idempotente; otro proveedor o datos ambiguos se bloquean sin sobrescribir.
 - Mostrar origen en trazabilidad y considerar la relacion para prioridad por proveedor en Compras, conservando asociaciones previas.
+
+
+## 82 - Verificar carga inicial interrumpida
+- Consultar el mismo ID en EN_PROCESO: bloqueo, propiedad usuario/sucursal, filas preparadas, lotes/movimientos originales y saldos actuales por sucursal/catalogo.
+- Cerrar solo si toda la evidencia concuerda y tras confirmacion; escribir exclusivamente el comprobante, sin sumar inventario ni revertir ventas posteriores. Repetir consulta/cierre es idempotente.
+- Si hay faltantes, duplicados o diferencias, mostrar detalle y conservar EN_PROCESO; no repetir entradas ni completar automaticamente cargas antiguas sin plan durable. No limpiar/reimportar para resolver la interrupcion.
