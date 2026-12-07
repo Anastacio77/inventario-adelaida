@@ -116,6 +116,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 @media(max-width:760px){.ventana84{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}.ventana84>header{padding:12px}.ventana84>header h2{font-size:17px}.ventana84-contenido{padding:10px}.ventana84>header button{font-size:14px;padding:10px}}
 @media print{.ventana84{position:static!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;border:0;box-shadow:none}.ventana84>header{display:none!important}.ventana84-contenido{padding:0}}
 </style>
+<style>.auxiliar85{width:min(800px,calc(100vw - 32px));height:auto;max-height:90dvh}.auxiliar85 .card{box-shadow:none;margin:0!important}.auxiliar85 .grid2{gap:14px}.auxiliar85 input{font-size:16px;min-height:44px}#avisoAuxiliar85{white-space:pre-wrap;color:#184e7b}@media(max-width:760px){.auxiliar85{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh}.auxiliar85 .grid2{grid-template-columns:1fr}}</style>
 </head>
 <body>
 <div class="app">
@@ -1610,7 +1611,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 </div>
 
 <script>
-const VERSION_SISTEMA_UI='2026.12.07-VENTANAS-FLOTANTES-84';
+const VERSION_SISTEMA_UI='2026.12.07-FORMULARIOS-FLOTANTES-85';
 const DEFAULT_API_URL='https://script.google.com/macros/s/AKfycbwC8_lht-8da6pd_uaH7XtJRUjWURRgRZCNDusJke6oRv6ek86Ta5al0mtN73pK7ugaSQ/exec';
 let API_URL=localStorage.getItem('adelaida_api_url')||DEFAULT_API_URL;
 if(!localStorage.getItem('adelaida_api_url')){
@@ -8331,6 +8332,7 @@ function toggleNuevoClientePos(forzar){
   const box=$('nuevoClientePosBox');
   if(!box) return;
   const mostrar=typeof forzar==='boolean'?forzar:box.classList.contains('oculto');
+  if(!mostrar&&typeof cerrarAuxiliar85==='function')cerrarAuxiliar85(false,'nuevoClientePosBox');
   box.classList.toggle('oculto',!mostrar);
   if(mostrar){
     // Al crear un cliente nuevo, el formulario siempre inicia completamente vac\u00edo.
@@ -8341,6 +8343,7 @@ function toggleNuevoClientePos(forzar){
     $('posCliDireccion').value='';
     $('posCliLimite').value=0;
     $('posCliNombre').focus();
+    if(typeof abrirAuxiliar85==='function')abrirAuxiliar85('nuevoClientePosBox','Crear nuevo cliente');
   }
 }
 
@@ -8364,10 +8367,11 @@ function abrirReservaPos(){
   if(!$('posCliente').value.trim()) return msg('mensajePos','Seleccione o ingrese un cliente antes de reservar.','error');
   $('resDuracion').value=8;$('resUnidad').value='HORAS';$('resAnticipo').value=0;$('resMetodo').value='EFECTIVO';
   $('reservaPosBox').classList.remove('oculto');
-  $('reservaPosBox').scrollIntoView({behavior:'smooth',block:'start'});
+  if(typeof abrirAuxiliar85==='function')abrirAuxiliar85('reservaPosBox','Reservar pedido / anticipo');else $('reservaPosBox').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 function cerrarReservaPos(){
+  if(typeof cerrarAuxiliar85==='function')cerrarAuxiliar85(false,'reservaPosBox');
   if($('reservaPosBox')) $('reservaPosBox').classList.add('oculto');
 }
 
@@ -13314,7 +13318,7 @@ function esc(v){
 </div>
 <script>
 (function(){
-  const APP_VERSION='2026.12.07-VENTANAS-FLOTANTES-84';
+  const APP_VERSION='2026.12.07-FORMULARIOS-FLOTANTES-85';
   window.APP_VERSION=APP_VERSION;
   if(!('serviceWorker' in navigator)) return;
   let waitingWorker=null;
@@ -13894,6 +13898,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 // Present existing panels in a modal; never clone forms or execute transactions.
 let VENTANA84=null;
 function cerrarVentana84(enfocar=true){
+ if(typeof cerrarAuxiliar85==='function')cerrarAuxiliar85(false);
  const estado=VENTANA84;if(!estado)return;VENTANA84=null;
  estado.dialogo.querySelectorAll('dialog[open]').forEach(d=>d.close());
  const buscador=$('compBuscador83');if(buscador&&buscador.open)buscador.close();
@@ -13916,6 +13921,27 @@ function abrirVentana84(v,key){
  d.addEventListener('cancel',e=>{e.preventDefault();cerrarVentana84();});d.addEventListener('close',()=>{if(VENTANA84===estado)cerrarVentana84();});
  d.showModal();cerrar.focus();
 }
+
+</script>
+<script>
+let AUXILIAR85=null;
+function cerrarAuxiliar85(enfocar=true,id=''){
+ const e=AUXILIAR85;if(!e||(id&&e.panel.id!==id))return;AUXILIAR85=null;
+ e.panel.classList.add('oculto');if(e.ancla.parentNode)e.ancla.replaceWith(e.panel);
+ if(e.dialogo.open)e.dialogo.close();e.dialogo.remove();
+ if(enfocar&&e.origen&&e.origen.isConnected)e.origen.focus();
+}
+function abrirAuxiliar85(id,titulo){
+ if(!SESION)return;const panel=$(id);if(!panel||panel.classList.contains('oculto'))return;
+ if(AUXILIAR85&&AUXILIAR85.panel===panel)return;cerrarAuxiliar85(false);
+ const ancla=document.createComment('formulario auxiliar original'),padre=panel.parentNode,d=document.createElement('dialog'),header=document.createElement('header'),h=document.createElement('h2'),cerrar=document.createElement('button'),contenido=document.createElement('div'),aviso=document.createElement('p');
+ d.className='ventana84 auxiliar85';d.setAttribute('aria-labelledby','tituloAuxiliar85');h.id='tituloAuxiliar85';h.textContent=titulo;cerrar.type='button';cerrar.textContent='Cerrar ×';cerrar.onclick=()=>cerrarAuxiliar85();header.append(h,cerrar);contenido.className='ventana84-contenido';aviso.setAttribute('role','status');aviso.setAttribute('aria-live','polite');aviso.id='avisoAuxiliar85';
+ panel.before(ancla);contenido.append(panel,aviso);d.append(header,contenido);padre.append(d);
+ const origen=id==='nuevoClientePosBox'?document.querySelector('button[onclick="toggleNuevoClientePos()"]'):$('btnReservarPedido'),estado={panel,ancla,dialogo:d,origen};AUXILIAR85=estado;
+ d.addEventListener('cancel',ev=>{ev.preventDefault();cerrarAuxiliar85();});d.addEventListener('close',()=>{if(AUXILIAR85===estado)cerrarAuxiliar85();});d.showModal();const primero=panel.querySelector('input,select,button');if(primero)primero.focus();
+}
+function iniciarAuxiliares85(){const mensaje=$('mensajePos');if(mensaje)new MutationObserver(()=>{if(AUXILIAR85&&$('avisoAuxiliar85'))$('avisoAuxiliar85').textContent=mensaje.textContent;}).observe(mensaje,{childList:true,subtree:true,characterData:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciarAuxiliares85);else iniciarAuxiliares85();
 
 </script>
 </body>
