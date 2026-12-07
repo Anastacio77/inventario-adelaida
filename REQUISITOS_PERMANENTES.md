@@ -184,3 +184,10 @@ El archivo Apps Script se distribuye en el paquete privado; no publicar credenci
 - Mover y devolver los mismos nodos a anclas originales, sin clonar IDs ni guardar/limpiar formularios al cerrar. Restaurar antes de reconstruir navegacion o cambiar de seccion/modulo y cerrar al salir de sesion.
 - Respetar paneles ocultos, sesion y permisos existentes. Conservar dialogos internos de Compras y cerrar detalles internos antes de restaurar paneles. No cambiar transacciones ni documentos en pestaña separada.
 - 50 scripts locales; revision visual real pendiente.
+
+
+## 85 - Auxiliares del POS en ventanas
+- Crear nuevo cliente y Reservar pedido/anticipo abren sus formularios originales en modal centrado/fullscreen movil; errores visibles en el modal, sin duplicar IDs ni tocar carrito al abrir/cerrar.
+- Guardar/seleccionar y registrar reserva mantienen handlers/validaciones; cancelar/Cerrar/Escape restauran panel oculto y foco. Nuevo cliente vuelve a iniciar vacio segun comportamiento original.
+- Cerrar auxiliares al cambiar seccion/modulo o salir. Cierre especifico por ID evita que una respuesta de cliente cierre una reserva distinta. Actualizar clientes sigue como refresco de lista.
+- 51 scripts locales; revision visual real pendiente.
