@@ -99,6 +99,19 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 
 #posClientesLista80[hidden]{display:none!important}.clienteOpcion80{display:block;width:100%;text-align:left;border-radius:0;background:white;color:#17253d;font-size:14px;font-weight:500;border-bottom:1px solid #eee;white-space:normal;overflow-wrap:anywhere}.clienteOpcion80:hover,.clienteOpcion80[aria-selected="true"]{background:#e8f1ff;color:#154e9b}
 </style>
+<style>/* Purchase workspace: original IDs, handlers and transaction rules remain authoritative. */
+#compVentana83,#recepcionCompraCard.comp83-ventana{max-width:1240px;margin:18px auto;padding:0;border:1px solid #b8c8d9;border-radius:12px;overflow:clip;box-shadow:0 12px 32px #15273a18;background:#fff}
+.comp83-cabecera{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;background:#176a46;color:white;border-bottom:3px solid #35a771}.comp83-cabecera h3{margin:4px 0;font-size:22px}.comp83-cabecera small{font-size:11px;letter-spacing:1px}.comp83-cabecera button{background:#fff;color:#174a36;min-height:40px}.comp83-sucursal{font-size:13px}
+.comp83-datos{padding:16px 20px;background:#f3f7fb;border-bottom:1px solid #d5e0eb;display:grid;grid-template-columns:2fr 2fr auto;gap:10px;align-items:end}.comp83-datos>label{grid-column:1/-1;margin:0}.comp83-datos .grid2{gap:12px}
+.comp83-trabajo{display:grid;grid-template-columns:minmax(0,1fr) 186px;min-height:300px}.comp83-documento{padding:14px 20px;min-width:0}.comp83-acciones{padding:16px 12px;background:#eef3f8;border-left:1px solid #d5e0eb;display:flex;flex-direction:column;gap:10px;align-self:start;position:sticky;top:0}.comp83-acciones button{width:100%;min-height:44px;font-size:14px;padding:10px}.comp83-acciones small{display:block;font-size:10px}.comp83-resumen{position:sticky;bottom:0;z-index:2;background:#e8f3ed;padding:14px 20px;border-top:1px solid #bbd8c9;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px}.comp83-resumen strong{color:#115c3c}
+#compItems{overflow:auto;max-height:52vh;min-height:180px}#compItems table{width:100%;border-collapse:collapse;min-width:560px}#compItems th{position:sticky;top:0;background:#e6edf5;z-index:1}#compItems th,#compItems td{padding:9px;text-align:left;border-bottom:1px solid #d7e0e9;font-size:13px}#compItems input{width:90px;min-width:76px;padding:8px;font-size:14px;min-height:40px}#compItems .totales{display:none}#compItems .mini{font-size:12px}#compItems button{padding:7px 12px;min-height:40px}
+.comp83-dialogo{width:min(860px,calc(100vw - 40px));max-height:88dvh;box-sizing:border-box;border:1px solid #a9bbcf;border-radius:12px;padding:20px;box-shadow:0 24px 80px #10243850;color:#182b43;background:white;overflow:auto}.comp83-dialogo::backdrop{background:#10243880}.comp83-dialogo header{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:2px solid #27834f;margin-bottom:16px}.comp83-dialogo header h3{margin:4px 0 12px}.comp83-dialogo button{min-height:44px}.comp83-dialogo input,.comp83-dialogo select{min-height:44px;font-size:16px}.comp83-dialogo .grid2{gap:12px}.comp83-resultados{max-height:45dvh;overflow:auto;margin:12px 0}.comp83-resultados button{display:block;width:100%;text-align:left;background:white;border-bottom:1px solid #d7e0e9;border-radius:0;padding:12px;color:#1b3047}.comp83-resultados button:hover,.comp83-resultados button:focus{background:#e6f0ff}.comp83-resultados small{display:block;color:#566b80}
+#recepcionCompraCard.comp83-ventana>.sub,#recepcionCompraTitulo,#recepcionCompraTabla,#recepcionCompraCard.comp83-ventana>.fila{margin:16px!important}#recepcionCompraTabla{max-height:57vh}#recepcionCompraTabla th{position:sticky;top:0;background:#e6edf5}#recepcionCompraTabla td,#recepcionCompraTabla th{padding:10px;font-size:14px}#recepcionCompraTabla input{padding:9px;min-height:44px;width:100px}#recepcionCompraCard.comp83-ventana>.fila{position:sticky;bottom:0;padding:12px;background:#f1f6fb}
+@media(max-width:760px){.comp83-datos{display:block}.comp83-datos>.grid2{margin:12px 0}.comp83-trabajo{display:flex;flex-direction:column}.comp83-documento{padding:12px;order:2}.comp83-acciones{position:static;order:1;display:grid;grid-template-columns:1fr 1fr;border-left:0;border-bottom:1px solid #d5e0eb;padding:12px}.comp83-acciones p{display:none}.comp83-acciones button{font-size:14px}.comp83-cabecera{padding:14px}.comp83-cabecera h3{font-size:19px}.comp83-resumen{padding:12px;gap:6px 16px;font-size:13px}.comp83-dialogo{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;margin:0;padding:16px}.comp83-dialogo .grid2{grid-template-columns:1fr}#compItems{max-height:48vh}.comp83-dialogo .comp83-resultados{max-height:60dvh}}
+@media print{.comp83-acciones,.comp83-resumen,.comp83-dialogo{display:none!important}.comp83-ventana{box-shadow:none!important}}
+
+#compItems tr.comp83-seleccionada td{background:#e0efff;outline:1px solid #93baf0}#compRecepcionEstado83{padding:0 16px;color:#1f466b}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1300,9 +1313,9 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
       <button class="btnAzul w100" style="margin-top:12px" onclick="guardarProveedorUI()">Guardar proveedor</button>
       <div id="mensajeCompras"></div>
     </div>
-    <div class="card">
-      <h3 style="margin-top:0">Nueva compra</h3>
-      <label>Proveedor</label><select id="compProveedor" onchange="actualizarDiasCreditoProveedor();cargarProductosCompra()"></select>
+    <div class="card comp83-ventana" id="compVentana83">
+      <header class="comp83-cabecera"><div><small>COMERCIAL ADELAIDA · COMPRAS</small><h3>Nueva compra / editar borrador</h3><span class="comp83-sucursal"></span></div><button type="button" onclick="mostrarListaCompras()" aria-label="Volver a la lista conservando el borrador">Cerrar</button></header>
+      <section class="comp83-datos">      <label>Proveedor</label><select id="compProveedor" onchange="actualizarDiasCreditoProveedor();cargarProductosCompra()"></select>
       <div class="grid2">
         <div>
           <label>Condici&#243;n de pago</label>
@@ -1316,7 +1329,20 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
           <input id="compDiasCredito" type="number" min="1" value="30">
         </div>
       </div>
-      <div class="grid2">
+<button type="button" onclick="comp83Buscar('proveedor')">Buscar proveedor</button></section>
+      <div class="comp83-trabajo"><main class="comp83-documento"><div id="compItems" style="margin-top:14px"></div><label>Nota</label><input id="compNota"><div id="compEdicionInfo" class="sub"></div><div id="comp83Estado" role="status" aria-live="polite"></div></main>
+      <aside class="comp83-acciones" aria-label="Acciones de la orden">
+        <button type="button" class="btnAzul" onclick="comp83Abrir('compProducto83')">+ Agregar producto <small>F2</small></button>
+        <button type="button" onclick="comp83Abrir('compCurva83')">+ Agregar corrida</button>
+        <button type="button" onclick="comp83Buscar('producto')">Buscar producto</button>
+        <button type="button" onclick="comp83Buscar('corrida')">Buscar corrida</button>
+        <button type="button" onclick="comp83Fila('editar')">Editar fila seleccionada</button><button type="button" class="btnRojo" onclick="comp83Fila('quitar')">Quitar fila seleccionada</button>
+        <button type="button" onclick="comp83Abrir('compFlete83')">Flete / otros costos</button>
+        <p class="sub">Edite cantidad y costo en la tabla. Quite una fila con ×.</p>
+        <button id="compGuardarOrden" class="btnVerde" onclick="crearCompraUI()">Guardar borrador</button><button id="compCancelarEdicion" class="btnGris" hidden onclick="cancelarEdicionCompra()">Cancelar edicion</button>
+        <button type="button" onclick="mostrarListaCompras()">Volver a compras</button>
+      </aside></div><footer id="comp83Resumen" class="comp83-resumen" role="status" aria-live="polite"></footer>
+      <dialog id="compProducto83" class="comp83-dialogo" aria-labelledby="compProductoTitulo83"><header><h3 id="compProductoTitulo83">Agregar talla / producto</h3><button type="button" onclick="comp83Cerrar('compProducto83')" aria-label="Cerrar detalle de producto">×</button></header><button type="button" onclick="comp83Buscar('producto')">Buscar por codigo, marca, modelo o color</button>      <div class="grid2">
         <div>
           <label>Producto existente</label>
           <select id="compCodigo" onchange="seleccionarProductoCompra()">
@@ -1325,14 +1351,11 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
         </div>
         <div><label>Cantidad</label><input id="compCantidad" type="number" min="1" value="1"></div>
         <div><label>Costo unitario</label><input id="compCosto" type="number" min="0" step="0.01"></div>
-        <div><label>Flete Q (solo costo del producto)</label><input id="compFlete" type="number" min="0" step="0.01" value="0"><small>Se reparte por unidades. No aumenta el pago al proveedor.</small></div>
-        <div><label>Otros costos Q</label><input id="compOtros" type="number" min="0" step="0.01" value="0"></div>
       </div>
       <button class="btnGris w100" style="margin-top:8px" onclick="agregarItemCompra()">+ Agregar talla / producto</button>
 
-      <hr style="margin:18px 0">
-
-      <h4 style="margin:0 0 8px">Agregar corrida completa</h4>
+<p class="sub">Puede agregar varias tallas. Cerrar conserva lo escrito.</p><button type="button" onclick="comp83Cerrar('compProducto83')">Listo / volver a la orden</button></dialog>
+      <dialog id="compCurva83" class="comp83-dialogo" aria-label="Agregar corrida completa"><header><h3>Detalle por talla</h3><button type="button" onclick="comp83Cerrar('compCurva83')" aria-label="Cerrar corrida">×</button></header><button type="button" onclick="comp83Buscar('corrida')">Buscar modelo / color</button>      <h4 style="margin:0 0 8px">Agregar corrida completa</h4>
       <label>Modelo / corrida existente</label>
       <select id="compCorrida" onchange="seleccionarCorridaCompra()">
         <option value="">Seleccione una corrida</option>
@@ -1349,9 +1372,10 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
         </button>
       </div>
 
-      <div id="compItems" style="margin-top:14px"></div>
-      <label>Nota</label><input id="compNota">
-      <div id="compEdicionInfo" class="sub"></div><button id="compGuardarOrden" class="btnVerde w100" style="margin-top:12px" onclick="crearCompraUI()">Guardar borrador</button><button id="compCancelarEdicion" class="btnGris w100" hidden onclick="cancelarEdicionCompra()">Cancelar edicion</button>
+<button type="button" onclick="comp83Cerrar('compCurva83')">Listo / volver a la orden</button></dialog>
+      <dialog id="compFlete83" class="comp83-dialogo" aria-label="Flete y otros costos"><header><h3>Costos de la orden</h3><button type="button" onclick="comp83Cerrar('compFlete83')" aria-label="Cerrar costos">×</button></header><div class="grid2">        <div><label>Flete Q (solo costo del producto)</label><input id="compFlete" type="number" min="0" step="0.01" value="0"><small>Se reparte por unidades. No aumenta el pago al proveedor.</small></div>
+        <div><label>Otros costos Q</label><input id="compOtros" type="number" min="0" step="0.01" value="0"></div>
+</div><p class="sub">Los importes se muestran por separado. El calculo definitivo se conserva en la compra.</p><button type="button" onclick="comp83Cerrar('compFlete83')">Aplicar / volver</button></dialog>
     </div>
     <div id="compListaCard" class="card">
       <h3 style="margin-top:0">Compras</h3>
@@ -1423,8 +1447,8 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
       </div>
     </div>
 
-    <div id="recepcionCompraCard" class="card oculto">
-      <h3 style="margin-top:0">Recepci&#243;n selectiva de mercanc&#237;a</h3>
+    <div id="recepcionCompraCard" class="card oculto comp83-ventana">
+      <header class="comp83-cabecera"><div><small>COMERCIAL ADELAIDA · RECEPCION</small><h3>Recepci&#243;n selectiva de mercanc&#237;a</h3><span class="comp83-sucursal"></span></div></header>
       <div class="sub">Verifique talla por talla. Solo se ingresar&#225; al inventario lo que indique como recibido.</div>
       <div id="recepcionCompraTitulo" style="margin-top:8px"></div>
       <div id="recepcionCompraTabla" style="overflow:auto;margin-top:10px"></div>
@@ -1582,7 +1606,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 </div>
 
 <script>
-const VERSION_SISTEMA_UI='2026.12.06-VERIFICAR-CARGA-82';
+const VERSION_SISTEMA_UI='2026.12.07-INTERFAZ-COMPRAS-83';
 const DEFAULT_API_URL='https://script.google.com/macros/s/AKfycbwC8_lht-8da6pd_uaH7XtJRUjWURRgRZCNDusJke6oRv6ek86Ta5al0mtN73pK7ugaSQ/exec';
 let API_URL=localStorage.getItem('adelaida_api_url')||DEFAULT_API_URL;
 if(!localStorage.getItem('adelaida_api_url')){
@@ -10059,6 +10083,7 @@ function agregarItemCompra(){
 }
 
 function renderCompraItems(){
+  if(typeof comp83Actualizar==='function')comp83Actualizar();
   const box=$('compItems');
 
   if(!COMPRA_ITEMS.length){
@@ -13283,7 +13308,7 @@ function esc(v){
 </div>
 <script>
 (function(){
-  const APP_VERSION='2026.12.06-VERIFICAR-CARGA-82';
+  const APP_VERSION='2026.12.07-INTERFAZ-COMPRAS-83';
   window.APP_VERSION=APP_VERSION;
   if(!('serviceWorker' in navigator)) return;
   let waitingWorker=null;
@@ -13816,6 +13841,47 @@ function aplicarCantidadPreciosNuevo(){
  let anteriores;try{anteriores=PRECIOS_NUEVO_LISTOS?leerPreciosNuevo():[];}catch(e){return msg('preciosNuevoMensaje',e.message,'error');}
  api('guardarnivelesprecios',{cantidad:$('preciosNuevoCantidad').value},r=>{if(!r.ok)return msg('preciosNuevoMensaje',r.error,'error');pintarPreciosNuevo(r.niveles,anteriores);carrito.forEach(x=>{delete x.preciosVenta;});msg('preciosNuevoMensaje','Cantidad aplicada al catalogo. Complete los valores del producto nuevo.','ok');});
 }
+
+</script>
+<script>
+// UI only. No API writes are issued from window or picker controls.
+function comp83Actualizar(){
+ const panel=$('comp83Resumen');if(!panel)return;
+ document.querySelectorAll('.comp83-sucursal').forEach(e=>e.textContent='Sucursal: '+SUCURSAL);
+ const unidades=COMPRA_ITEMS.reduce((s,x)=>s+(Number(x.cantidad)||0),0),subtotal=COMPRA_ITEMS.reduce((s,x)=>s+(Number(x.cantidad)||0)*(Number(x.costo)||0),0),flete=Number($('compFlete').value)||0,otros=Number($('compOtros').value)||0;
+ panel.replaceChildren();[['Referencias',COMPRA_ITEMS.length],['Pares / unidades',unidades],['Productos',Q(subtotal)],['Flete',Q(flete)],['Otros costos',Q(otros)]].forEach(([k,v])=>{const span=document.createElement('span'),b=document.createElement('strong');span.textContent=k+': ';b.textContent=String(v);span.append(b);panel.append(span);});
+}
+function comp83Abrir(id){if(COMPRA_GUARDANDO)return;const d=$(id);if(!d||d.open)return;comp83Actualizar();d.showModal();}
+function comp83Cerrar(id){const d=$(id);if(d&&d.open)d.close();comp83Actualizar();}
+function comp83Buscar(tipo){
+ if(COMPRA_GUARDANDO)return;const select=$(tipo==='proveedor'?'compProveedor':tipo==='corrida'?'compCorrida':'compCodigo');if(!select)return;
+ let d=$('compBuscador83');if(!d){d=document.createElement('dialog');d.id='compBuscador83';d.className='comp83-dialogo';d.setAttribute('aria-labelledby','compBuscadorTitulo83');d.innerHTML='<header><h3 id="compBuscadorTitulo83"></h3><button type="button" aria-label="Cerrar buscador">×</button></header><label for="compBuscarTexto83">Escriba nombre, codigo, modelo o color</label><input id="compBuscarTexto83" autocomplete="off"><div id="compBuscarEstado83" role="status" aria-live="polite"></div><div id="compBuscarLista83" class="comp83-resultados"></div><button type="button" id="compBuscarVolver83">Cancelar / volver</button>';document.body.append(d);d.querySelector('header button').onclick=() => d.close();$('compBuscarVolver83').onclick=()=>d.close();}
+ let nuevo=$('compBuscarNuevo83');if(!nuevo){nuevo=document.createElement('button');nuevo.id='compBuscarNuevo83';nuevo.type='button';nuevo.textContent='+ Nuevo proveedor';d.append(nuevo);nuevo.onclick=()=>{d.close();mostrarAccion69('provNombre');$('provNombre').focus();};}nuevo.hidden=tipo!=='proveedor';
+ $('compBuscadorTitulo83').textContent=tipo==='proveedor'?'Seleccionar proveedor':tipo==='corrida'?'Seleccionar modelo / corrida':'Seleccionar producto';
+ const input=$('compBuscarTexto83'),lista=$('compBuscarLista83'),normal=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();input.value='';
+ const mostrar=()=>{const q=normal(input.value),opciones=Array.from(select.options).filter(o=>o.value&&!o.disabled&&normal(o.textContent).includes(q));lista.replaceChildren();$('compBuscarEstado83').textContent=opciones.length?opciones.length+' coincidencias. Mostrando hasta 60.':'Sin coincidencias. Revise el catalogo o actualice productos desde Compras.';opciones.slice(0,60).forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.textContent;b.onclick=()=>{if(COMPRA_GUARDANDO)return;select.value=o.value;select.dispatchEvent(new Event('change',{bubbles:true}));d.close();if(tipo!=='proveedor')comp83Abrir(tipo==='corrida'?'compCurva83':'compProducto83');comp83Actualizar();};lista.append(b);});};
+ input.oninput=mostrar;mostrar();if(!d.open)d.showModal();input.focus();
+}
+let COMP83_FILA=-1;
+function comp83Fila(accion){
+ if(COMPRA_GUARDANDO)return;const fila=$('compItems').querySelectorAll('tbody tr')[COMP83_FILA];
+ if(!fila||!fila.classList.contains('comp83-seleccionada')){$('comp83Estado').textContent='Seleccione una fila de la tabla primero.';return;}
+ if(accion==='editar'){fila.querySelector('input').focus();fila.scrollIntoView({block:'nearest'});}else if(accion==='quitar'&&confirm('Quitar esta referencia del borrador?')){fila.querySelector('button').click();COMP83_FILA=-1;}
+}
+function comp83Inicializar(){
+ if(!$('compVentana83'))return;comp83Actualizar();
+ $('compItems').addEventListener('click',e=>{const fila=e.target.closest('tbody tr');if(!fila)return;const filas=Array.from($('compItems').querySelectorAll('tbody tr'));COMP83_FILA=filas.indexOf(fila);filas.forEach(f=>f.classList.toggle('comp83-seleccionada',f===fila));});
+ ['compFlete','compOtros'].forEach(id=>$(id).addEventListener('input',comp83Actualizar));
+ // Preserve the original purchase message while also showing it within the active document.
+ document.querySelectorAll('#compVentana83 dialog').forEach(d=>{const aviso=document.createElement('p');aviso.className='comp83-aviso';aviso.setAttribute('role','status');aviso.setAttribute('aria-live','polite');d.querySelector('header').after(aviso);});
+ const avisoRecepcion=document.createElement('p');avisoRecepcion.id='compRecepcionEstado83';avisoRecepcion.setAttribute('role','status');$('recepcionCompraTitulo').after(avisoRecepcion);
+ const origen=$('mensajeCompras');if(origen)new MutationObserver(()=>{$('comp83Estado').textContent=origen.textContent;document.querySelectorAll('.comp83-aviso, #compRecepcionEstado83').forEach(e=>e.textContent=origen.textContent);}).observe(origen,{childList:true,subtree:true,characterData:true});
+ document.addEventListener('keydown',e=>{const c=$('compVentana83');if(!c||!c.getClientRects().length||document.querySelector('dialog[open]')||e.repeat||COMPRA_GUARDANDO)return;if(e.key==='F2'){e.preventDefault();comp83Abrir('compProducto83');}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='g'){e.preventDefault();$('compGuardarOrden').click();}});
+ // Dialogs must never survive logout or a programmatic change of module/section.
+ const check=()=>{if(!$('compVentana83').getClientRects().length)document.querySelectorAll('dialog.comp83-dialogo[open]').forEach(d=>d.close());else comp83Actualizar();};
+ new MutationObserver(check).observe($('vistaCompras'),{attributes:true,attributeFilter:['class'],subtree:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',comp83Inicializar);else comp83Inicializar();
 
 </script>
 </body>
