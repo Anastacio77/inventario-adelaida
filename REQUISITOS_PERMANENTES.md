@@ -191,3 +191,10 @@ El archivo Apps Script se distribuye en el paquete privado; no publicar credenci
 - Guardar/seleccionar y registrar reserva mantienen handlers/validaciones; cancelar/Cerrar/Escape restauran panel oculto y foco. Nuevo cliente vuelve a iniciar vacio segun comportamiento original.
 - Cerrar auxiliares al cambiar seccion/modulo o salir. Cierre especifico por ID evita que una respuesta de cliente cierre una reserva distinta. Actualizar clientes sigue como refresco de lista.
 - 51 scripts locales; revision visual real pendiente.
+
+
+## 86 - Reporte de inventario filtrado
+- Botones junto a tabla y arriba para imprimir o preparar PDF con motor/visor existentes; compartir manualmente o descargar, sin envio automatico.
+- Conservar tabla por modelo/color/escala y tallas, filtros/busqueda/indicadores, sucursal, fecha Guatemala, fecha de consulta, modelos/referencias/unidades; usar consulta actual sin mutar datos.
+- Bloquear sin resultados o sucursal pendiente/diferente; actualizar antes de generar si se requieren saldos recientes. No cambiar generacion PDF/impresion actual de Mac/movil.
+- 52 scripts locales; revision visual/impresion real pendiente.
