@@ -1611,7 +1611,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 </div>
 
 <script>
-const VERSION_SISTEMA_UI='2026.12.07-REPORTE-INVENTARIO-86';
+const VERSION_SISTEMA_UI='2026.12.07-PDF-AL-FRENTE-87';
 const DEFAULT_API_URL='https://script.google.com/macros/s/AKfycbwC8_lht-8da6pd_uaH7XtJRUjWURRgRZCNDusJke6oRv6ek86Ta5al0mtN73pK7ugaSQ/exec';
 let API_URL=localStorage.getItem('adelaida_api_url')||DEFAULT_API_URL;
 if(!localStorage.getItem('adelaida_api_url')){
@@ -5089,8 +5089,8 @@ function imprimirDocumentoEscritorioHTML(html,formato='MEDIA'){
   const limpiar=()=>{if(!eliminado){eliminado=true;iframe.remove();if(overlay)overlay.remove();if(urlDocumento)URL.revokeObjectURL(urlDocumento);}};
   const preparar=()=>{if(formato==='MEDIA'&&doc.querySelector('.ticket').scrollHeight>480)ajustar(false);};
   if(movil){
-    overlay=document.createElement('div');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','Vista de impresion');
-    overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:#fff;display:flex;flex-direction:column';
+    overlay=document.createElement('dialog');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','Vista de impresion');overlay.addEventListener('cancel',e=>{e.preventDefault();limpiar();});overlay.addEventListener('close',limpiar);
+    overlay.style.cssText='position:fixed;inset:0;margin:0;padding:0;border:0;width:100vw;max-width:none;height:100dvh;max-height:none;z-index:100000;background:#fff;display:flex;flex-direction:column';
     const barra=document.createElement('div');barra.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:12px;background:#eee';
     const boton=(texto,accion)=>{const b=document.createElement('button');b.type='button';b.textContent=texto;b.style.cssText='padding:12px;font-size:16px';b.onclick=accion;barra.appendChild(b);return b;};
     let archivoPDF=null,generandoPDF=false,urlPDF='';
@@ -5148,7 +5148,7 @@ function imprimirDocumentoEscritorioHTML(html,formato='MEDIA'){
       }catch(e){if(!eliminado){compartir.textContent='Reintentar PDF';estadoPDF.textContent='No se pudo preparar el PDF. Reintente o use Imprimir.';}}
       finally{generandoPDF=false;if(!eliminado)compartir.disabled=false;}
     };
-    boton('Cerrar',limpiar);overlay.appendChild(barra);const copiaDocumento=doc.documentElement.outerHTML;const vistaPapel=document.createElement('div');vistaPapel.style.cssText='width:100%;flex:1;min-height:0;overflow:auto;background:#ddd';iframe.style.cssText='display:block;width:816px;min-width:816px;height:100%;min-height:600px;border:0;background:#fff;margin-left:auto;margin-right:auto';vistaPapel.appendChild(iframe);overlay.appendChild(vistaPapel);document.body.appendChild(overlay);doc=iframe.contentDocument||iframe.contentWindow.document;doc.open();doc.write('<!doctype html>'+copiaDocumento);doc.close();papel=doc.getElementById('papelDocumento');
+    boton('Cerrar',limpiar);overlay.appendChild(barra);const copiaDocumento=doc.documentElement.outerHTML;const vistaPapel=document.createElement('div');vistaPapel.style.cssText='width:100%;flex:1;min-height:0;overflow:auto;background:#ddd';iframe.style.cssText='display:block;width:816px;min-width:816px;height:100%;min-height:600px;border:0;background:#fff;margin-left:auto;margin-right:auto';vistaPapel.appendChild(iframe);overlay.appendChild(vistaPapel);document.body.appendChild(overlay);overlay.showModal();doc=iframe.contentDocument||iframe.contentWindow.document;doc.open();doc.write('<!doctype html>'+copiaDocumento);doc.close();papel=doc.getElementById('papelDocumento');
     setTimeout(generarPDF,500);return;
   }
 }
@@ -5187,8 +5187,8 @@ function imprimirDocumentoHTML(html,formato='MEDIA'){
   const limpiar=()=>{if(!eliminado){eliminado=true;iframe.remove();if(overlay)overlay.remove();if(urlDocumento)URL.revokeObjectURL(urlDocumento);}};
   const preparar=()=>{if(formato==='MEDIA'&&doc.querySelector('.ticket').scrollHeight>480)ajustar(false);};
   if(movil){
-    overlay=document.createElement('div');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','Vista de impresion');
-    overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:#fff;display:flex;flex-direction:column';
+    overlay=document.createElement('dialog');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','Vista de impresion');overlay.addEventListener('cancel',e=>{e.preventDefault();limpiar();});overlay.addEventListener('close',limpiar);
+    overlay.style.cssText='position:fixed;inset:0;margin:0;padding:0;border:0;width:100vw;max-width:none;height:100dvh;max-height:none;z-index:100000;background:#fff;display:flex;flex-direction:column';
     const barra=document.createElement('div');barra.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:12px;background:#eee';
     const boton=(texto,accion)=>{const b=document.createElement('button');b.type='button';b.textContent=texto;b.style.cssText='padding:12px;font-size:16px';b.onclick=accion;barra.appendChild(b);return b;};
     const abrirImpresionMovil=(imprimir=true)=>{
@@ -5256,7 +5256,7 @@ function imprimirDocumentoHTML(html,formato='MEDIA'){
       }catch(e){if(!eliminado){compartir.textContent='Reintentar PDF';estadoPDF.textContent='No se pudo preparar el PDF. Reintente o use Imprimir.';}}
       finally{generandoPDF=false;if(!eliminado)compartir.disabled=false;}
     };
-    boton('Cerrar',limpiar);overlay.appendChild(barra);const copiaDocumento=doc.documentElement.outerHTML;const vistaPapel=document.createElement('div');vistaPapel.style.cssText='width:100%;flex:1;min-height:0;overflow:auto;background:#ddd';iframe.style.cssText='display:block;width:816px;min-width:816px;height:100%;min-height:600px;border:0;background:#fff;margin-left:auto;margin-right:auto';vistaPapel.appendChild(iframe);overlay.appendChild(vistaPapel);document.body.appendChild(overlay);doc=iframe.contentDocument||iframe.contentWindow.document;doc.open();doc.write('<!doctype html>'+copiaDocumento);doc.close();papel=doc.getElementById('papelDocumento');
+    boton('Cerrar',limpiar);overlay.appendChild(barra);const copiaDocumento=doc.documentElement.outerHTML;const vistaPapel=document.createElement('div');vistaPapel.style.cssText='width:100%;flex:1;min-height:0;overflow:auto;background:#ddd';iframe.style.cssText='display:block;width:816px;min-width:816px;height:100%;min-height:600px;border:0;background:#fff;margin-left:auto;margin-right:auto';vistaPapel.appendChild(iframe);overlay.appendChild(vistaPapel);document.body.appendChild(overlay);overlay.showModal();doc=iframe.contentDocument||iframe.contentWindow.document;doc.open();doc.write('<!doctype html>'+copiaDocumento);doc.close();papel=doc.getElementById('papelDocumento');
     setTimeout(generarPDF,500);return;
   }
   iframe.contentWindow.addEventListener('afterprint',limpiar,{once:true});
@@ -13318,7 +13318,7 @@ function esc(v){
 </div>
 <script>
 (function(){
-  const APP_VERSION='2026.12.07-REPORTE-INVENTARIO-86';
+  const APP_VERSION='2026.12.07-PDF-AL-FRENTE-87';
   window.APP_VERSION=APP_VERSION;
   if(!('serviceWorker' in navigator)) return;
   let waitingWorker=null;
