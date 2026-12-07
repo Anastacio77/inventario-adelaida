@@ -177,3 +177,10 @@ El archivo Apps Script se distribuye en el paquete privado; no publicar credenci
 - Dialogos de proveedor/producto/corrida/flete, busqueda incremental sin tildes y seleccion explicita que dispara handlers originales. Conservar IDs y campos del documento, cierre sin guardar ni borrar borrador.
 - Editar/quitar mediante fila seleccionada o controles originales; atajos restringidos al documento activo, dialogos cerrados al salir, bloqueo durante guardado y estados de operacion visibles.
 - No cambiar reglas de inventario, catalogo, costos, pagos, permisos ni recepcion. POS/Inventario/Traslados conservan su interfaz en esta primera etapa. Revision visual real pendiente.
+
+
+## 84 - Opciones en ventanas flotantes
+- Pulsar una opcion de navegacion abre sus paneles originales en dialogo centrado, con titulo/sucursal, fondo y cierre/Escape; pantalla completa en movil. Inicio permanece como base.
+- Mover y devolver los mismos nodos a anclas originales, sin clonar IDs ni guardar/limpiar formularios al cerrar. Restaurar antes de reconstruir navegacion o cambiar de seccion/modulo y cerrar al salir de sesion.
+- Respetar paneles ocultos, sesion y permisos existentes. Conservar dialogos internos de Compras y cerrar detalles internos antes de restaurar paneles. No cambiar transacciones ni documentos en pestaña separada.
+- 50 scripts locales; revision visual real pendiente.
