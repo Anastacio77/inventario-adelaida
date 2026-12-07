@@ -364,7 +364,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
         <input id="inventarioListaQ" placeholder="Buscar c&#243;digo, marca, modelo, color o talla" oninput="filtrarInventarioSucursalLocal()">
         <button class="btnNegro" type="button" onclick="cargarInventarioSucursal(true)">&#8635; Actualizar</button>
         <button class="btnVerde" type="button" onclick="exportarInventarioSucursalCSV()">&#11015; Excel (.xlsx)</button>
-        <button class="btnAzul" type="button" onclick="imprimirInventarioSucursal()">&#128424; Imprimir</button>
+        <button class="btnAzul" type="button" onclick="reporteInventario86('MEDIA')">&#128424; Imprimir reporte</button><button class="btnGris" type="button" onclick="reporteInventario86()">PDF / compartir reporte</button>
       </div>
 
       <div class="grid2" style="margin-top:10px">
@@ -388,7 +388,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
       <div id="inventarioListaResumen" class="sub" style="margin-top:8px"></div>
     </div>
     <div class="card">
-      <div id="inventarioListaTabla" style="overflow:auto"></div>
+      <div class="fila noPrint" style="margin-bottom:12px"><button type="button" class="btnAzul" onclick="reporteInventario86('MEDIA')">Imprimir esta tabla</button><button type="button" class="btnVerde" onclick="reporteInventario86()">Preparar PDF para enviar</button></div><div id="inventarioListaTabla" style="overflow:auto"></div>
     </div>
     <div class="card"><h3 style="margin-top:0">Consulta / movimiento por referencia</h3><div class="fila"><div class="buscadorAuto"><input id="codigo" autocomplete="off" placeholder="C&#243;digo, modelo, marca o color"><div id="sugerenciasInv" class="listaSugerencias oculto"></div></div><button class="btnNegro" onclick="consultar()">Buscar</button></div><div id="mensaje"></div></div>    <div id="productoCard" class="card oculto">
       <div class="producto">
@@ -1611,7 +1611,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 </div>
 
 <script>
-const VERSION_SISTEMA_UI='2026.12.07-FORMULARIOS-FLOTANTES-85';
+const VERSION_SISTEMA_UI='2026.12.07-REPORTE-INVENTARIO-86';
 const DEFAULT_API_URL='https://script.google.com/macros/s/AKfycbwC8_lht-8da6pd_uaH7XtJRUjWURRgRZCNDusJke6oRv6ek86Ta5al0mtN73pK7ugaSQ/exec';
 let API_URL=localStorage.getItem('adelaida_api_url')||DEFAULT_API_URL;
 if(!localStorage.getItem('adelaida_api_url')){
@@ -13318,7 +13318,7 @@ function esc(v){
 </div>
 <script>
 (function(){
-  const APP_VERSION='2026.12.07-FORMULARIOS-FLOTANTES-85';
+  const APP_VERSION='2026.12.07-REPORTE-INVENTARIO-86';
   window.APP_VERSION=APP_VERSION;
   if(!('serviceWorker' in navigator)) return;
   let waitingWorker=null;
@@ -13942,6 +13942,21 @@ function abrirAuxiliar85(id,titulo){
 }
 function iniciarAuxiliares85(){const mensaje=$('mensajePos');if(mensaje)new MutationObserver(()=>{if(AUXILIAR85&&$('avisoAuxiliar85'))$('avisoAuxiliar85').textContent=mensaje.textContent;}).observe(mensaje,{childList:true,subtree:true,characterData:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciarAuxiliares85);else iniciarAuxiliares85();
+
+</script>
+<script>
+function reporteInventario86(formato='CARTA'){
+ const datos=construirInventarioTicketDatos();
+ if(!datos.filas.length||!datos.lista.length)return alert('No hay datos de inventario para preparar el reporte.');
+ if(!$('inventarioListaTabla').querySelector('table')||datos.lista.some(p=>String(p._sucursalReporte||'')!==String(datos.sucursal)))return alert('Espere a que termine de cargar el inventario de la sucursal seleccionada.');
+ const unidades=datos.lista.reduce((s,p)=>s+Number(p.total||0),0),modelos=new Set(datos.lista.map(p=>[p.marca||'',p.modelo||'',p.categoria||'',p.color||''].join('||'))).size;
+ const filtros=[resumenFiltrosProducto('inventarioFiltro')||'Todos los productos'];
+ const q=$('inventarioListaQ').value.trim();if(q)filtros.push('Busqueda: '+q);
+ if($('inventarioSoloExistencia').checked)filtros.push('Solo con existencia');if($('inventarioSoloStockBajo').checked)filtros.push('Solo stock bajo');
+ const fecha=new Date().toLocaleString('es-GT',{timeZone:'America/Guatemala'}),actualizado=INVENTARIO_LISTA_TS?new Date(INVENTARIO_LISTA_TS).toLocaleString('es-GT',{timeZone:'America/Guatemala'}):'Sin fecha disponible';
+ const contenido='<div class="centro"><h2>COMERCIAL ADELAIDA</h2><h3>Reporte de inventario</h3><p>Sucursal: '+esc(datos.sucursal)+'</p><p>'+esc(filtros.join(' · '))+'</p><p>Preparado: '+esc(fecha)+' · Datos consultados: '+esc(actualizado)+'</p><p><b>'+modelos+' modelos/color · '+datos.lista.length+' tallas/referencias · '+unidades+' unidades</b></p></div>'+construirTablaInventarioHTML(datos,false)+'<p class="derecha"><b>Total de unidades: '+unidades+'</b></p>';
+ imprimirDocumentoHTML(contenido,formato==='MEDIA'?'MEDIA':'CARTA');
+}
 
 </script>
 </body>
