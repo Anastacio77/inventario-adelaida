@@ -198,3 +198,9 @@ El archivo Apps Script se distribuye en el paquete privado; no publicar credenci
 - Conservar tabla por modelo/color/escala y tallas, filtros/busqueda/indicadores, sucursal, fecha Guatemala, fecha de consulta, modelos/referencias/unidades; usar consulta actual sin mutar datos.
 - Bloquear sin resultados o sucursal pendiente/diferente; actualizar antes de generar si se requieren saldos recientes. No cambiar generacion PDF/impresion actual de Mac/movil.
 - 52 scripts locales; revision visual/impresion real pendiente.
+
+
+## 87 - Visor PDF sobre ventanas flotantes
+- Visor comun de escritorio y movil en dialogo modal de capa superior para evitar que quede detras de ventanas de modulos/auxiliares. Cerrar/Escape limpia visor y conserva ventana/documento origen.
+- No cambiar generacion PDF, formatos/papel, descarga/compartir, reintentos ni comprobantes en pestaña separada. Conservar comportamiento Mac y telefonos.
+- 52 scripts locales incluyendo apertura modal/cierre y regresiones PDF; revision visual real pendiente.
