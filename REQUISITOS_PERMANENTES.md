@@ -170,3 +170,10 @@ El archivo Apps Script se distribuye en el paquete privado; no publicar credenci
 - Consultar el mismo ID en EN_PROCESO: bloqueo, propiedad usuario/sucursal, filas preparadas, lotes/movimientos originales y saldos actuales por sucursal/catalogo.
 - Cerrar solo si toda la evidencia concuerda y tras confirmacion; escribir exclusivamente el comprobante, sin sumar inventario ni revertir ventas posteriores. Repetir consulta/cierre es idempotente.
 - Si hay faltantes, duplicados o diferencias, mostrar detalle y conservar EN_PROCESO; no repetir entradas ni completar automaticamente cargas antiguas sin plan durable. No limpiar/reimportar para resolver la interrupcion.
+
+
+## 83 - Ventanas de Compras y recepcion
+- Ventana central, sucursal visible, tabla compacta, acciones laterales/resumen inferior; telefono con ventanas a pantalla completa y tabla desplazable.
+- Dialogos de proveedor/producto/corrida/flete, busqueda incremental sin tildes y seleccion explicita que dispara handlers originales. Conservar IDs y campos del documento, cierre sin guardar ni borrar borrador.
+- Editar/quitar mediante fila seleccionada o controles originales; atajos restringidos al documento activo, dialogos cerrados al salir, bloqueo durante guardado y estados de operacion visibles.
+- No cambiar reglas de inventario, catalogo, costos, pagos, permisos ni recepcion. POS/Inventario/Traslados conservan su interfaz en esta primera etapa. Revision visual real pendiente.
