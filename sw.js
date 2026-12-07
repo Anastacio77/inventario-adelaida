@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adelaida-pos-2026.12.07-FORMULARIOS-FLOTANTES-85';
+const CACHE_NAME = 'adelaida-pos-2026.12.07-REPORTE-INVENTARIO-86';
 const CORE = ['./', './index.html', './manifest.webmanifest', './html2pdf.bundle.min.js'];
 
 self.addEventListener('install', event => {
