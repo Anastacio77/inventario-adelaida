@@ -204,3 +204,10 @@ El archivo Apps Script se distribuye en el paquete privado; no publicar credenci
 - Visor comun de escritorio y movil en dialogo modal de capa superior para evitar que quede detras de ventanas de modulos/auxiliares. Cerrar/Escape limpia visor y conserva ventana/documento origen.
 - No cambiar generacion PDF, formatos/papel, descarga/compartir, reintentos ni comprobantes en pestaña separada. Conservar comportamiento Mac y telefonos.
 - 52 scripts locales incluyendo apertura modal/cierre y regresiones PDF; revision visual real pendiente.
+
+
+## 88 - Escala / corrida en +Producto
+- Formulario individual incorpora escala activa y una talla o corrida completa (una referencia por talla), sugerencias y vista previa; sin escala conserva individual/talla opcional.
+- Usar flujo existente crearcorrida con catalogo SI y existencia 0; preservar precios/proveedor/costos/ubicacion/stock minimo. Advertir que codigos existentes actualizan datos comerciales sin sumar stock. No crear nuevo ingreso de inventario sin resolver la consulta de 1 unidad por talla.
+- Bloqueo de doble clic y revision previa; conservar campos ante fallo, invalidar caches tras exito y descartar respuesta visual de otra sesion/sucursal.
+- 53 scripts locales; revision visual real pendiente.
