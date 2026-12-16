@@ -211,3 +211,10 @@ El archivo Apps Script se distribuye en el paquete privado; no publicar credenci
 - Usar flujo existente crearcorrida con catalogo SI y existencia 0; preservar precios/proveedor/costos/ubicacion/stock minimo. Advertir que codigos existentes actualizan datos comerciales sin sumar stock. No crear nuevo ingreso de inventario sin resolver la consulta de 1 unidad por talla.
 - Bloqueo de doble clic y revision previa; conservar campos ante fallo, invalidar caches tras exito y descartar respuesta visual de otra sesion/sucursal.
 - 53 scripts locales; revision visual real pendiente.
+
+
+## 89 - Catalogo sin stock / ingreso 1 por talla
+- Aclaracion del usuario: catalogo crea referencias sin stock; inventario prepara 1 unidad por referencia, modificable antes de guardar.
+- Selector Operacion en +Producto: CATALOGO conserva 88; INICIAL prepara borrador en ingreso masivo, proveedor de origen/nota y una unidad por talla/individual. Solo confirmar con flujo original suma stock. No sustituir cargas pendientes ni filas anteriores; permisos MOV_INVENTARIO/ADMIN/BODEGA.
+- Cantidad vacia en agregar modelos/corridas por defecto 1 en inventario/compra; conservar cantidades explicitas. Catalogo fuerza 0. No cambiar cantidades importadas ni saldos anteriores.
+- Existencia anterior usa precio base, reglas adicionales se configuran en catalogo. Mercancia nueva por Compras/recepcion. 54 scripts locales; revision visual real pendiente.
