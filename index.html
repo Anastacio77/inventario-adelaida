@@ -574,7 +574,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 
       <label>Tipo de producto</label>
       <select id="tipoIngreso" onchange="cambiarTipoIngreso()">
-        <option value="INDIVIDUAL">Producto individual &#8212; INVENTARIABLE</option>
+        <option value="INDIVIDUAL">Producto individual / por talla &#8212; INVENTARIABLE</option>
         <option value="CORRIDA">Corrida / Escala &#8212; INVENTARIABLE</option>
         <option value="PAQUETE_CURVA">Paquete / Curva de tallas &#8212; NO INVENTARIABLE</option>
       </select>
@@ -614,9 +614,11 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
             <input id="nColor" oninput="codigoAuto()">
           </div>
 
+          <div><label>Escala / corrida</label><select id="nEscala88" onchange="camposTallas88()"><option value="">Sin escala / individual</option></select><button type="button" onclick="cargarEscalas()">Actualizar escalas</button></div>
+          <datalist id="nListaTallas88"></datalist><div><label>Crear referencias por</label><select id="nModoTallas88" disabled onchange="camposTallas88()"><option value="TALLA">Una talla</option><option value="CORRIDA">Corrida completa: una referencia por talla</option></select></div>
           <div>
             <label>Talla</label>
-            <input placeholder="Opcional: producto sin talla" id="nTalla" oninput="codigoAuto()">
+            <input placeholder="Opcional: producto sin talla" id="nTalla" list="nListaTallas88" oninput="codigoAuto()">
           </div>
 
           <div>
@@ -654,7 +656,8 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
         <label>Nota</label>
         <textarea id="nNota"></textarea>
 
-        <button class="btnMorado w100" style="margin-top:12px" onclick="guardarProducto()">Crear referencia y generar QR</button>
+        <p id="nTallasResumen88" class="mensaje info">Producto individual; talla opcional. Existencia inicial 0.</p><button type="button" onclick="prepararTallas88()">Revisar tallas de la escala</button><div id="nTallasPreview88" style="overflow:auto"></div>
+        <button id="nGuardar88" class="btnMorado w100" style="margin-top:12px" onclick="guardarProducto()">Crear referencia(s) y generar QR</button>
 
         <div id="mensajeNuevo"></div>
 
@@ -1611,7 +1614,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 </div>
 
 <script>
-const VERSION_SISTEMA_UI='2026.12.07-PDF-AL-FRENTE-87';
+const VERSION_SISTEMA_UI='2026.12.16-TALLAS-PRODUCTO-88';
 const DEFAULT_API_URL='https://script.google.com/macros/s/AKfycbwC8_lht-8da6pd_uaH7XtJRUjWURRgRZCNDusJke6oRv6ek86Ta5al0mtN73pK7ugaSQ/exec';
 let API_URL=localStorage.getItem('adelaida_api_url')||DEFAULT_API_URL;
 if(!localStorage.getItem('adelaida_api_url')){
@@ -5640,6 +5643,7 @@ function codigoAuto(){
 }
 
 function guardarProducto(){
+  if($('nEscala88')&&$('nEscala88').value)return guardarTallas88();
   let preciosNuevos;
   try{preciosNuevos=JSON.stringify(leerPreciosNuevo());}catch(e){return msg('mensajeNuevo',e.message,'error');}
   api(
@@ -5761,6 +5765,7 @@ function cargarEscalas(){
       }
 
       renderEscalas();
+      if(typeof opcionesEscala88==='function')opcionesEscala88();
     }
   );
 }
@@ -13318,7 +13323,7 @@ function esc(v){
 </div>
 <script>
 (function(){
-  const APP_VERSION='2026.12.07-PDF-AL-FRENTE-87';
+  const APP_VERSION='2026.12.16-TALLAS-PRODUCTO-88';
   window.APP_VERSION=APP_VERSION;
   if(!('serviceWorker' in navigator)) return;
   let waitingWorker=null;
@@ -13956,6 +13961,44 @@ function reporteInventario86(formato='CARTA'){
  const fecha=new Date().toLocaleString('es-GT',{timeZone:'America/Guatemala'}),actualizado=INVENTARIO_LISTA_TS?new Date(INVENTARIO_LISTA_TS).toLocaleString('es-GT',{timeZone:'America/Guatemala'}):'Sin fecha disponible';
  const contenido='<div class="centro"><h2>COMERCIAL ADELAIDA</h2><h3>Reporte de inventario</h3><p>Sucursal: '+esc(datos.sucursal)+'</p><p>'+esc(filtros.join(' · '))+'</p><p>Preparado: '+esc(fecha)+' · Datos consultados: '+esc(actualizado)+'</p><p><b>'+modelos+' modelos/color · '+datos.lista.length+' tallas/referencias · '+unidades+' unidades</b></p></div>'+construirTablaInventarioHTML(datos,false)+'<p class="derecha"><b>Total de unidades: '+unidades+'</b></p>';
  imprimirDocumentoHTML(contenido,formato==='MEDIA'?'MEDIA':'CARTA');
+}
+
+</script>
+<script>
+let PRODUCTO_GUARDANDO88=false;
+function opcionesEscala88(){
+ const s=$('nEscala88');if(!s)return;const anterior=s.value;s.replaceChildren(new Option('Sin escala / individual',''));
+ (ESCALAS||[]).filter(e=>e.activa==='SI').forEach(e=>s.add(new Option(e.nombre+' — '+(e.tallas||[]).join(', '),e.nombre)));
+ if(Array.from(s.options).some(o=>o.value===anterior))s.value=anterior;camposTallas88();
+}
+function camposTallas88(){
+ const escala=$('nEscala88').value,modo=$('nModoTallas88'),tallas=escala?(ESCALAS_MAP[escala]||[]).map(String):[];
+ $('nListaTallas88').replaceChildren(...tallas.map(t=>new Option(t,t)));
+ modo.disabled=!escala;if(!escala)modo.value='TALLA';const completa=!!escala&&modo.value==='CORRIDA';$('nTalla').disabled=completa;
+ $('nTallasResumen88').textContent=completa?'Se creara una referencia por talla: '+tallas.join(', ')+'. Existencia inicial: 0.':escala?'Ingrese una talla de la escala: '+tallas.join(', ')+'. Existencia inicial: 0.':'Producto individual; la talla es opcional. Existencia inicial: 0.';
+ $('nTallasPreview88').replaceChildren();
+ if(completa)$('codigoAuto').textContent='Se generara un codigo y QR por cada talla de la escala '+escala;else codigoAuto();
+}
+function datosTallas88(){
+ const escala=$('nEscala88').value,completa=$('nModoTallas88').value==='CORRIDA',permitidas=(ESCALAS_MAP[escala]||[]).map(String);
+ if(!escala)throw Error('Seleccione una escala para crear por corrida.');
+ if(!(ESCALAS||[]).some(e=>e.activa==='SI'&&e.nombre===escala)||!permitidas.length)throw Error('La escala no esta activa o no tiene tallas.');
+ const tallas=completa?permitidas:[$('nTalla').value.trim()];if(new Set(tallas).size!==tallas.length||tallas.some(t=>!permitidas.includes(t)))throw Error('Ingrese una talla que pertenezca a la escala seleccionada.');
+ const marca=$('nMarca').value.trim(),modelo=$('nModelo').value.trim(),color=$('nColor').value.trim();if(!marca||!modelo||!color)throw Error('Marca, modelo y color son obligatorios.');
+ const costo=Number($('nCosto').value),precio=Number($('nPrecio').value),stockMinimo=Number($('nStockMinimo').value);
+ if(!Number.isFinite(costo)||costo<0||!Number.isFinite(precio)||precio<0||!Number.isSafeInteger(stockMinimo)||stockMinimo<0)throw Error('Revise costo, precio y stock minimo.');
+ return{articulo:$('nCategoria').value,marca,modelo,color,escala,proveedorId:$('nProveedor').value,nota:$('nNota').value,catalogo:'SI',lote:'',preciosNuevos:JSON.stringify(leerPreciosNuevo()),filas:JSON.stringify(tallas.map(talla=>({talla,color,costo,precio,stockMinimo,ubicacion:$('nUbicacion').value}))) };
+}
+function prepararTallas88(){try{const d=datosTallas88(),filas=JSON.parse(d.filas);$('nTallasPreview88').innerHTML='<h4>Revise las referencias</h4><p>'+esc(d.marca+' · '+d.modelo+' · '+d.color+' · Escala '+d.escala)+'</p><table class="tabla"><thead><tr><th>Talla</th><th>Referencias</th><th>Existencia inicial</th></tr></thead><tbody>'+filas.map(f=>'<tr><td>'+esc(f.talla)+'</td><td>1</td><td>0</td></tr>').join('')+'</tbody></table><p>'+filas.length+' referencias. El ingreso de unidades se realiza por Compras o Existencia inicial / anterior.</p>';return d;}catch(e){msg('mensajeNuevo',e.message,'error');return null;}}
+function guardarTallas88(){
+ if(PRODUCTO_GUARDANDO88)return;const d=prepararTallas88();if(!d)return;
+ if(!confirm('Crear '+JSON.parse(d.filas).length+' referencias de la escala '+d.escala+' con existencia 0? Si una referencia ya existe, el flujo de corridas actualiza sus datos comerciales sin sumar inventario.'))return;
+ PRODUCTO_GUARDANDO88=true;$('nGuardar88').disabled=true;msg('mensajeNuevo','Guardando referencias. Espere la confirmacion.','info');const token=TOKEN,suc=SUCURSAL;
+ api('crearcorrida',d,r=>{PRODUCTO_GUARDANDO88=false;$('nGuardar88').disabled=false;if(token!==TOKEN||suc!==SUCURSAL)return;
+ if(!r||!r.ok)return msg('mensajeNuevo',(r&&r.error)||'No se recibio confirmacion. Revise el catalogo antes de repetir.','error');
+ msg('mensajeNuevo','Referencias guardadas: '+r.creados+' nuevas y '+r.actualizados+' existentes. Existencia sin cambios. QR disponibles en el catalogo y en Exportar productos a Excel con QR.','ok');
+ CATALOGO_COMPRA=[];CATALOGO_COMPRA_TS=0;CATALOGO_POS=[];CATALOGO_POS_TS=0;cargarResumen();
+ });
 }
 
 </script>
