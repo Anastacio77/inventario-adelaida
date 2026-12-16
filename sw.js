@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adelaida-pos-2026.12.16-TALLAS-PRODUCTO-88';
+const CACHE_NAME = 'adelaida-pos-2026.12.16-UNIDADES-POR-TALLA-89';
 const CORE = ['./', './index.html', './manifest.webmanifest', './html2pdf.bundle.min.js'];
 
 self.addEventListener('install', event => {
