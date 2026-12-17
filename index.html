@@ -653,11 +653,12 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 
         <div id="codigoAuto" class="codigoAuto">C&#243;digo autom&#225;tico: &#8212;</div>
 
+        <div class="imagen91"><label for="nImagen91">Imagen del producto (opcional)</label><p class="sub">Complete marca, modelo y color y seleccione una foto. Se comparte entre todas sus tallas. No cambia existencias.</p><input id="nImagen91" type="file" accept="image/jpeg,image/png,image/webp" onchange="elegirFoto91()"><img id="nImagenPreview91" alt="Vista previa de la imagen seleccionada" hidden><p id="nImagenEstado91" role="status">Sin imagen seleccionada.</p><div class="fila"><button type="button" onclick="quitarFoto91()">Quitar seleccion</button><button type="button" onclick="productoConFoto91(true)">Guardar imagen para modelo existente</button><button type="button" onclick="verFoto91({marca:$('nMarca').value,modelo:$('nModelo').value,color:$('nColor').value})">Ver imagen guardada</button></div></div>
         <label>Nota</label>
         <textarea id="nNota"></textarea>
 
         <p id="nTallasResumen88" class="mensaje info">Producto individual; talla opcional. Existencia inicial 0.</p><button type="button" onclick="prepararTallas88()">Revisar tallas de la escala</button><div id="nTallasPreview88" style="overflow:auto"></div>
-        <button id="nGuardar88" class="btnMorado w100" style="margin-top:12px" onclick="guardarProducto()">Crear referencia(s) y generar QR</button>
+        <button id="nGuardar88" class="btnMorado w100" style="margin-top:12px" onclick="productoConFoto91()">Crear referencia(s) y generar QR</button>
 
         <div id="mensajeNuevo"></div>
 
@@ -1614,7 +1615,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 </div>
 
 <script>
-const VERSION_SISTEMA_UI='2026.12.16-POS-COMPACTO-90';
+const VERSION_SISTEMA_UI='2026.12.16-IMAGEN-REFERENCIAS-91';
 const DEFAULT_API_URL='https://script.google.com/macros/s/AKfycbwC8_lht-8da6pd_uaH7XtJRUjWURRgRZCNDusJke6oRv6ek86Ta5al0mtN73pK7ugaSQ/exec';
 let API_URL=localStorage.getItem('adelaida_api_url')||DEFAULT_API_URL;
 if(!localStorage.getItem('adelaida_api_url')){
@@ -1998,7 +1999,7 @@ function opcionales71(raiz,ids,titulo){if(!raiz||raiz.querySelector('.ux71-opcio
 function marcarRequerido71(id){const e=$(id);if(!e||e.dataset.ux71Obligatorio)return;e.dataset.ux71Obligatorio='1';e.setAttribute('aria-required','true');const p=e.parentElement;let label=e.previousElementSibling;if((!label||label.tagName!=='LABEL')&&p)label=p.querySelector('label');if(label){if(!label.htmlFor)label.htmlFor=id;const s=document.createElement('span');s.className='ux71-requerido';s.textContent=' *';s.setAttribute('aria-label','obligatorio');label.appendChild(s);}}
 function verPanelPos71(panel){const root=$('ux71Pos');if(!root)return;root.dataset.panel=panel;const b=$('ux71VerPedido');if(b){b.textContent=panel==='pedido'?'Seguir agregando':'Ver pedido';b.setAttribute('aria-expanded',String(panel==='pedido'));}if(window.matchMedia('(max-width: 900px)').matches)root.scrollIntoView({behavior:'auto',block:'start'});}
 function actualizarPos71(){if(!$('ux71Pos'))return;const pares=$('posPares'),total=$('posTotal');$('ux71MovilPares').textContent=(pares?pares.textContent:'0')+' unidades';$('ux71MovilTotal').textContent=total?total.textContent:'Q0.00';const selector=$('ux71Intencion');[...selector.options].forEach(o=>o.hidden=!accionPosPermitida71(o.value));if(!accionPosPermitida71(selector.value)){const primera=[...selector.options].find(o=>!o.hidden);if(primera)selector.value=primera.value;}const modo=selector.value||'venta';[['btnCobrarVenta','venta'],['btnGuardarPedido','pedido'],['btnReservarPedido','reserva']].forEach(([id,tipo])=>{const b=$(id);if(b){b.classList.toggle('ux71-secundario',tipo!==modo);b.classList.toggle('ux71-principal',tipo===modo);}});}
-function renderProductos71(){if(typeof limpiarStock72==='function')limpiarStock72();const box=$('ux71Productos');if(!box)return;box.replaceChildren();if(typeof CATALOGO_POS==='undefined'||CATALOGO_POS_SUCURSAL!==SUCURSAL){box.textContent='Cargando productos de la sucursal...';return;}const q=String($('posCodigo').value||'').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),palabras=q.split(/\s+/).filter(Boolean),productos=CATALOGO_POS.filter(p=>Number(p.existencia)>0&&palabras.every(t=>[p.codigo,p.marca,p.modelo,p.color,p.talla,p.categoria].join(' ').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(t))).slice(0,24),suc=SUCURSAL;if(!productos.length){box.textContent='Sin productos con existencia para esta busqueda. Puede buscar otro codigo o modelo.';return;}productos.forEach(p=>{const b=boton71('',()=>{if(SUCURSAL!==suc||CATALOGO_POS_SUCURSAL!==suc)return;const actual=CATALOGO_POS.find(x=>String(x.codigo)===String(p.codigo));if(actual)agregarDesdeSugerencia(actual);},'ux71-producto');const t=document.createElement('strong');t.textContent=[p.marca,p.modelo].filter(Boolean).join(' ')||p.codigo;const d=document.createElement('span');d.textContent=[p.color,p.talla?'Talla '+p.talla:'',p.codigo].filter(Boolean).join(' - ');const stock=document.createElement('small');stock.textContent='Disponible: '+p.existencia+' | Agregar';b.append(t,d,stock);box.appendChild(b)});const n=document.createElement('small');n.className='ux71-ayuda';n.textContent='Hasta 24 referencias disponibles. Escriba marca, modelo, color, talla o codigo para acotar.';box.appendChild(n);}
+function renderProductos71(){if(typeof limpiarStock72==='function')limpiarStock72();const box=$('ux71Productos');if(!box)return;box.replaceChildren();if(typeof CATALOGO_POS==='undefined'||CATALOGO_POS_SUCURSAL!==SUCURSAL){box.textContent='Cargando productos de la sucursal...';return;}const q=String($('posCodigo').value||'').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),palabras=q.split(/\s+/).filter(Boolean),productos=CATALOGO_POS.filter(p=>Number(p.existencia)>0&&palabras.every(t=>[p.codigo,p.marca,p.modelo,p.color,p.talla,p.categoria].join(' ').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(t))).slice(0,24),suc=SUCURSAL;if(!productos.length){box.textContent='Sin productos con existencia para esta busqueda. Puede buscar otro codigo o modelo.';return;}productos.forEach(p=>{const b=boton71('',()=>{if(SUCURSAL!==suc||CATALOGO_POS_SUCURSAL!==suc)return;const actual=CATALOGO_POS.find(x=>String(x.codigo)===String(p.codigo));if(actual)agregarDesdeSugerencia(actual);},'ux71-producto');const t=document.createElement('strong');t.textContent=[p.marca,p.modelo].filter(Boolean).join(' ')||p.codigo;const d=document.createElement('span');d.textContent=[p.color,p.talla?'Talla '+p.talla:'',p.codigo].filter(Boolean).join(' - ');const stock=document.createElement('small');stock.textContent='Disponible: '+p.existencia+' | Agregar';b.append(t,d,stock);box.appendChild(b);if(typeof fotoProducto91==='function')fotoProducto91(b,p)});const n=document.createElement('small');n.className='ux71-ayuda';n.textContent='Hasta 24 referencias disponibles. Escriba marca, modelo, color, talla o codigo para acotar.';box.appendChild(n);}
 function pos71(){if(UX71.pos){actualizarPos71();renderProductos71();if(typeof iniciarPos90==='function')iniciarPos90();return;}const buscar=$('posCodigo');if(!buscar)return;const card=buscar.closest('.card'),originales=[...card.children],rejilla=document.createElement('div');rejilla.id='ux71Pos';rejilla.className='ux71-pos';rejilla.dataset.panel='productos';const izquierda=document.createElement('section');izquierda.className='ux71-buscador';izquierda.setAttribute('aria-label','Buscar productos');const derecha=document.createElement('section');derecha.className='ux71-pedido';derecha.setAttribute('aria-label','Pedido y cobro');const h=document.createElement('h3');h.textContent='Buscar productos';izquierda.appendChild(h);const busqueda=buscar.closest('.fila'),espera=$('pedidosEsperaPosBox'),mensaje=$('mensajePos');originales.forEach((el,i)=>{if(el===mensaje)return;if([busqueda,$('btnCamPos'),$('scanPosBox'),espera].includes(el))izquierda.appendChild(el);else derecha.appendChild(el)});card.appendChild(mensaje);card.appendChild(rejilla);rejilla.append(izquierda,derecha);const productos=document.createElement('div');productos.id='ux71Productos';productos.className='ux71-productos';izquierda.appendChild(productos);const back=boton71('Seguir agregando productos',()=>verPanelPos71('productos'));back.classList.add('ux71-solo-movil');derecha.prepend(back);const label=document.createElement('label');label.htmlFor='ux71Intencion';label.textContent='\u00bfQu\u00e9 desea hacer con este pedido?';const modo=document.createElement('select');modo.id='ux71Intencion';[['venta','Cobrar venta'],['pedido','Guardar pedido'],['reserva','Reservar pedido']].forEach(([v,t])=>modo.add(new Option(t,v)));modo.onchange=actualizarPos71;derecha.prepend(modo);derecha.prepend(label);
  const barra=document.createElement('div');barra.className='ux71-resumen-movil noPrint';const cuenta=document.createElement('span');cuenta.id='ux71MovilPares';const importe=document.createElement('strong');importe.id='ux71MovilTotal';const abrir=boton71('Ver pedido',()=>verPanelPos71(rejilla.dataset.panel==='pedido'?'productos':'pedido'),'btnAzul');abrir.id='ux71VerPedido';barra.append(cuenta,importe,abrir);card.appendChild(barra);
  const datos=$('posCliente').closest('.grid2');opcionales71(derecha,['posTelefono','posWhatsapp','posDireccion','posNota'],'M\u00e1s detalles: contacto y nota (opcional)');
@@ -13325,7 +13326,7 @@ function esc(v){
 </div>
 <script>
 (function(){
-  const APP_VERSION='2026.12.16-POS-COMPACTO-90';
+  const APP_VERSION='2026.12.16-IMAGEN-REFERENCIAS-91';
   window.APP_VERSION=APP_VERSION;
   if(!('serviceWorker' in navigator)) return;
   let waitingWorker=null;
@@ -14098,4 +14099,54 @@ function iniciarPos90(){
  const pie=document.createElement('section');pie.className='pos90-pie';pie.setAttribute('aria-label','Busqueda y total de la venta');const busqueda=$('posCodigo').closest('.fila');pie.append(busqueda,$('posTotal').closest('.totales'));root.appendChild(pie);
  tablaPos90();
 }
+</script>
+
+<style>
+.imagen91{margin:16px 0;padding:14px;border:1px solid #dbe5f1;border-radius:12px;background:#f7faff}.imagen91 img{display:block;max-width:220px;max-height:180px;object-fit:contain;margin:10px auto}.imagen91 .fila{flex-wrap:wrap}.foto91-producto{min-width:0}.foto91-producto>.ux71-producto{width:100%}.foto91-producto>button:last-child{font-size:12px;padding:6px;background:#e6effb;color:#195c96;width:100%;margin-top:4px}.foto91-vista{display:block;max-width:100%;max-height:72vh;object-fit:contain;margin:auto}
+</style>
+<script>
+let FOTO91={datos:'',identidad:'',ocupado:false,leyendo:false,seleccion:0};
+function identidadFoto91(){return JSON.stringify(['nMarca','nModelo','nColor'].map(id=>String($(id).value||'').trim()));}
+function quitarFoto91(){if(FOTO91.ocupado)return;FOTO91.seleccion++;FOTO91.leyendo=false;FOTO91.datos='';FOTO91.identidad='';$('nImagen91').value='';$('nImagenPreview91').removeAttribute('src');$('nImagenPreview91').hidden=true;$('nImagenEstado91').textContent='Sin imagen seleccionada. No cambia una imagen ya guardada.';}
+async function elegirFoto91(){
+ if(FOTO91.ocupado)return;const archivo=$('nImagen91').files[0],seq=++FOTO91.seleccion;FOTO91.datos='';$('nImagenPreview91').hidden=true;if(!archivo)return;FOTO91.leyendo=true;
+ try{
+ if(!['image/jpeg','image/png','image/webp'].includes(archivo.type)||archivo.size>12*1024*1024)throw Error('Seleccione JPEG, PNG o WebP de hasta 12 MB. Si su telefono usa HEIC, convierta la foto a JPEG.');
+ const identidad=identidadFoto91(),url=URL.createObjectURL(archivo),img=new Image();
+ try{await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(Error('No se pudo leer esta imagen.'));img.src=url;});
+ let lado=480,salida='';for(let paso=0;paso<9;paso++){const factor=Math.min(1,lado/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*factor));c.height=Math.max(1,Math.round(img.naturalHeight*factor));const ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);salida=c.toDataURL('image/jpeg',Math.max(.35,.78-paso*.05));if(salida.length<=40000)break;lado=Math.floor(lado*.85);}
+ if(salida.length>40000)throw Error('La imagen sigue siendo muy grande. Seleccione una foto mas sencilla.');
+ if(seq!==FOTO91.seleccion)return;FOTO91.datos=salida;FOTO91.identidad=identidad;$('nImagenPreview91').src=salida;$('nImagenPreview91').hidden=false;$('nImagenEstado91').textContent='Imagen lista. Se guardara al crear/preparar las referencias; tambien puede guardarla para un modelo existente.';
+ }finally{URL.revokeObjectURL(url);}
+ }catch(e){if(seq===FOTO91.seleccion){FOTO91.datos='';$('nImagenEstado91').textContent=e.message;}}finally{if(seq===FOTO91.seleccion)FOTO91.leyendo=false;}
+}
+async function guardarFoto91(){
+ if(!FOTO91.datos)return;if(identidadFoto91()!==FOTO91.identidad)throw Error('Marca, modelo o color cambiaron. Seleccione nuevamente la imagen.');
+ const datos=JSON.parse(FOTO91.identidad);if(datos.some(x=>!x))throw Error('Complete marca, modelo y color antes de seleccionar la imagen.');
+ if(SUCURSAL!=='Bodega Principal')throw Error('Guarde la imagen desde Bodega Principal.');
+ const token=TOKEN,sucursal=SUCURSAL,id='IMG-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)),foto=FOTO91.datos,total=Math.ceil(foto.length/6000);
+ for(let parte=0;parte<total;parte++){
+ if(TOKEN!==token||SUCURSAL!==sucursal)throw Error('La sesion o sucursal cambio. Revise antes de continuar.');
+ await bmCall('subirimagen91',{marca:datos[0],modelo:datos[1],color:datos[2],id,parte,total,datos:foto.slice(parte*6000,(parte+1)*6000)});
+ }
+ if(TOKEN!==token||SUCURSAL!==sucursal)throw Error('La sesion o sucursal cambio. La imagen pudo guardarse; consulte antes de continuar.');
+ if(identidadFoto91()!==FOTO91.identidad)throw Error('Marca, modelo o color cambiaron durante la carga. La imagen se guardo para los datos originales; revise antes de crear referencias.');
+ $('nImagenEstado91').textContent='Imagen guardada para todas las tallas de esta marca, modelo y color.';
+}
+async function productoConFoto91(soloImagen=false){
+ if(FOTO91.ocupado||typeof PRODUCTO_GUARDANDO88!=='undefined'&&PRODUCTO_GUARDANDO88)return;
+ if(FOTO91.leyendo)return msg('mensajeNuevo','Espere a que termine de preparar la imagen.','info');
+ if($('nImagen91').files.length&&!FOTO91.datos)return msg('mensajeNuevo','Revise la imagen seleccionada o quite la seleccion antes de continuar.','error');
+ if(!FOTO91.datos){if(soloImagen)return msg('mensajeNuevo','Seleccione una imagen primero.','error');return guardarProducto();}
+ FOTO91.ocupado=true;const boton=$('nGuardar88');boton.disabled=true;$('nImagen91').disabled=true;
+ try{msg('mensajeNuevo','Guardando imagen. Espere la confirmacion.','info');await guardarFoto91();if(!soloImagen){if($('nEscala88').value)datosTallas88();guardarProducto();}else msg('mensajeNuevo','Imagen guardada. No se modificaron referencias ni existencias.','ok');}
+ catch(e){msg('mensajeNuevo',e.message+' No se inicio el ingreso de referencias.','error');}
+ finally{FOTO91.ocupado=false;$('nImagen91').disabled=false;boton.disabled=typeof PRODUCTO_GUARDANDO88!=='undefined'&&PRODUCTO_GUARDANDO88;}
+}
+async function verFoto91(p){
+ const token=TOKEN;try{const r=await bmCall('imagenreferencia91',p);if(token!==TOKEN)return;if(!r.imagen)return alert(r.mensaje||'Sin imagen guardada.');if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(r.imagen)||r.imagen.length>40000)throw Error('Imagen no valida.');
+ const d=document.createElement('dialog');d.className='ventana84';d.setAttribute('aria-label','Imagen del producto');const header=document.createElement('header'),h=document.createElement('h2'),cerrar=document.createElement('button'),imagen=document.createElement('img');h.textContent='Imagen del producto';cerrar.textContent='Cerrar ×';cerrar.onclick=()=>d.close();header.append(h,cerrar);imagen.src=r.imagen;imagen.alt='Fotografia de la referencia';imagen.className='foto91-vista';d.append(header,imagen);document.body.appendChild(d);d.addEventListener('close',()=>d.remove());d.showModal();cerrar.focus();
+ }catch(e){alert(e.message);}
+}
+function fotoProducto91(b,p){const cont=document.createElement('article'),ver=boton71('Ver imagen',()=>verFoto91({codigo:p.codigo}));cont.className='foto91-producto';b.before(cont);cont.append(b,ver);}
 </script>
