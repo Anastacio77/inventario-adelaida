@@ -218,3 +218,7 @@ El archivo Apps Script se distribuye en el paquete privado; no publicar credenci
 - Selector Operacion en +Producto: CATALOGO conserva 88; INICIAL prepara borrador en ingreso masivo, proveedor de origen/nota y una unidad por talla/individual. Solo confirmar con flujo original suma stock. No sustituir cargas pendientes ni filas anteriores; permisos MOV_INVENTARIO/ADMIN/BODEGA.
 - Cantidad vacia en agregar modelos/corridas por defecto 1 en inventario/compra; conservar cantidades explicitas. Catalogo fuerza 0. No cambiar cantidades importadas ni saldos anteriores.
 - Existencia anterior usa precio base, reglas adicionales se configuran en catalogo. Mercancia nueva por Compras/recepcion. 54 scripts locales; revision visual real pendiente.
+
+
+## Imagenes de referencias (91)
+Imagen opcional por marca/modelo/color, compartida entre tallas. Subida autenticada y comprimida, guardada en ImagenesReferencias sin cambiar inventario. Consulta por SKU desde POS y por datos desde +Producto. Requiere backend privado 91 y los cinco archivos Cloudflare; no publicar Code.gs ni ZIP completo. Probar permisos, sucursal, reintentos y errores antes de liberar. Revision visual y carga real en dispositivos pendientes.
