@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adelaida-pos-2026.12.16-IMAGEN-REFERENCIAS-91';
+const CACHE_NAME = 'adelaida-pos-2026.12.20-EXPORTAR-ARTICULO-92';
 const CORE = ['./', './index.html', './manifest.webmanifest', './html2pdf.bundle.min.js'];
 
 self.addEventListener('install', event => {
