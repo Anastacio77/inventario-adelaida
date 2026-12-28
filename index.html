@@ -560,6 +560,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
       <button id="bmGuardar" class="btnVerde" onclick="bmGuardar()">Validar y guardar carga</button>
       <button id="bmNuevo" onclick="bmNueva()">Nueva carga / limpiar</button>
       <button onclick="bmRecuperar()">Recuperar carga pendiente</button>
+      <button class="btnAzul" type="button" onclick="bmRestaurarInicial96()">Recuperar existencia inicial por ID</button>
       <div id="bmMensaje" role="status" aria-live="polite"></div>
       <details id="bmUltimaOperacion" hidden><summary>Ultima carga completada: comprobante e ID</summary><p id="bmUltimaTexto"></p></details>
     </div>
@@ -1615,7 +1616,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 </div>
 
 <script>
-const VERSION_SISTEMA_UI='2026.12.27-RECUPERAR-INICIAL-95';
+const VERSION_SISTEMA_UI='2026.12.28-RESTAURAR-CARGA-96';
 const DEFAULT_API_URL='https://script.google.com/macros/s/AKfycbwC8_lht-8da6pd_uaH7XtJRUjWURRgRZCNDusJke6oRv6ek86Ta5al0mtN73pK7ugaSQ/exec';
 let API_URL=localStorage.getItem('adelaida_api_url')||DEFAULT_API_URL;
 if(!localStorage.getItem('adelaida_api_url')){
@@ -13327,7 +13328,7 @@ function esc(v){
 </div>
 <script>
 (function(){
-  const APP_VERSION='2026.12.27-RECUPERAR-INICIAL-95';
+  const APP_VERSION='2026.12.28-RESTAURAR-CARGA-96';
   window.APP_VERSION=APP_VERSION;
   if(!('serviceWorker' in navigator)) return;
   let waitingWorker=null;
@@ -14177,5 +14178,23 @@ async function bmRecuperarInicial95(){
  await bmVerificarInicial82();
  }catch(e){bmMsg(e.message+' Conserve el ID '+id+'; no vuelva a importar.',true);}
  finally{BM_BUSY=false;bmRender();}
+}
+</script>
+
+<script>
+async function bmRestaurarInicial96(){
+ if(BM_BUSY)return;if(!SESION||SESION.rol!=='ADMIN')return bmMsg('Ingrese como ADMIN del usuario que inicio la carga, en la sucursal original.',true);
+ const valor=prompt('ID de la carga de existencia inicial pendiente (IM-...):',BM.id||'');if(!valor||!valor.trim())return;const id=valor.trim();
+ if(!/^IM-[A-Za-z0-9-]{10,95}$/.test(id))return bmMsg('ID de carga invalido.',true);
+ if(BM.enviado&&!BM.finalizado&&BM.id&&BM.id!==id)return bmMsg('Hay otra carga pendiente abierta. Conserve su ID; no se reemplazo el borrador.',true);
+ if(!BM.enviado&&BM.filas.length&&!confirm('Hay filas sin enviar en este formulario. Desea reemplazar esa vista previa por la carga original del servidor?'))return;
+ const token=TOKEN,suc=SUCURSAL;BM_BUSY=true;bmRender();
+ try{
+ bmMsg('Recuperando las filas originales desde el servidor. No se modificaran existencias.');
+ const r=await bmCall('restaurarinicial96',{id,sucursal:suc});
+ if(token!==TOKEN||suc!==SUCURSAL)throw Error('Cambio la sesion o sucursal. Vuelva a consultar el mismo ID.');
+ if(!r.carga||r.carga.id!==id||r.carga.sucursal!==suc||r.carga.opciones?.modo!=='INICIAL')throw Error('La respuesta no corresponde a la carga inicial solicitada.');
+ BM=r.carga;$('bmModo').value='INICIAL';bmDraft();bmModoUI();bmRender();if(BM.finalizado&&BM.resultado)bmCompletar(BM.resultado);else bmMsg(r.mensaje);
+ }catch(e){bmMsg(e.message,true);}finally{BM_BUSY=false;bmRender();}
 }
 </script>
