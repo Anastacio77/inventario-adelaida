@@ -35,6 +35,11 @@ vm.runInContext(src.slice(src.indexOf('function verificarInicial82_('),src.index
 before=f.stock();r=f.ctx.verificarInicial82_({id,cerrar:'SI'});assert.equal(r.estado,'COMPLETADO');assert.equal(r.resultado.referencias,196);assert.equal(f.stock(),before);
 // No read/write of QR formula cells is included in the recovery plan.
 f=fixture();f.formulas['prod|4|13']='=IMAGE("QR")';finish(f);assert.equal(f.formulas['prod|4|13'],'=IMAGE("QR")');
+// Restore initial data from the server even when no local draft remains: read-only.
+f=fixture(196,98);before=f.stock();r=f.ctx.restaurarInicial96_({id,sucursal:'A'});assert.equal(r.carga.filas.length,196);assert.equal(r.carga.opciones.modo,'INICIAL');assert.equal(r.carga.id,id);assert.equal(r.carga.enviado,true);assert.equal(r.carga.filas[98].codigoMaestro,'SKU-98');assert.equal(f.stock(),before);assert.equal(f.writes,0);
+f=fixture();f.tables.mov.splice(1);assert.throws(()=>f.ctx.restaurarInicial96_({id,sucursal:'A'}),/evidencia/);assert.equal(f.writes,0);
+f=fixture();f.ctx.ses.usuario='otro';assert.throws(()=>f.ctx.restaurarInicial96_({id,sucursal:'A'}),/usuario/);
+f=fixture();f.ctx.ses.rol='BODEGA';assert.throws(()=>f.ctx.restaurarInicial96_({id,sucursal:'A'}),/autorizado/);
 assert(src.includes("bloquearRecuperacion95_(a)"));
 const html=fs.readFileSync('entrega/index.html','utf8');for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);assert(html.includes('Revisar / recuperar pendientes del mismo ID'));assert(html.includes("if(BM_BUSY||!SESION||SESION.rol!=='ADMIN')return"));
 console.log('OK recuperar95: 196/98/99, previa sin escrituras, permisos, lotes/saldos/historial, plan durable, bloques, bloqueo global, cambio de datos e interrupciones/reintentos sin duplicar');
