@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adelaida-pos-2026.12.20-CODIGO-PRIMERO-94';
+const CACHE_NAME = 'adelaida-pos-2026.12.27-RECUPERAR-INICIAL-95';
 const CORE = ['./', './index.html', './manifest.webmanifest', './html2pdf.bundle.min.js'];
 
 self.addEventListener('install', event => {
