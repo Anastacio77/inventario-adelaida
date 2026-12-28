@@ -160,6 +160,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
   </div>
 
   <div id="ubicacionMenuModulos"></div>
+  <div id="versiones97" class="noPrint sub" role="status">Interfaz: 2026.12.28-CARGAS-SEGURAS-97</div>
   <div id="tabs" class="tabs oculto" aria-label="Modulos del sistema">
     <button id="tabInicio" class="activo" onclick="vista('inicio');cargarDashboard()">&#127968; Inicio</button>
     <button id="tabPos" onclick="vista('pos');refrescarCatalogoVenta()">&#128722; Punto de venta</button>
@@ -556,7 +557,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
         <button onclick="bmAgregarModelo()">Agregar modelo a la vista previa</button>
       </details>
       <details id="bmPreciosPanel"><summary><b>Precios de venta de la carga masiva</b></summary><p>En catalogo, las reglas se aplican a referencias nuevas. En compra, se guardan con la orden y se aplican a los productos al recibirlos; porcentaje y costo usan el costo actualizado con flete. Deje costo de referencia vacio para usar el costo del producto.</p><button onclick="bmCargarPrecios()">Cargar opciones de precios</button><div id="bmCantidadPrecios"></div><div id="bmPreciosFilas"></div><p id="bmPreciosEstado"></p></details><h4>3. Vista previa editable</h4>
-      <p id="bmResumen">Sin filas.</p><div style="overflow:auto;max-height:480px" id="bmTabla"></div>
+      <div id="bmPendientes97"><b>Cargas pendientes en el servidor</b><button type="button" onclick="bmListarPendientes97()">Actualizar pendientes</button><div id="bmListaPendientes97">Se consultan al abrir el modulo.</div></div><progress id="bmProgreso97" hidden></progress><p id="bmResumen">Sin filas.</p><div style="overflow:auto;max-height:480px" id="bmTabla"></div>
       <button id="bmGuardar" class="btnVerde" onclick="bmGuardar()">Validar y guardar carga</button>
       <button id="bmNuevo" onclick="bmNueva()">Nueva carga / limpiar</button>
       <button onclick="bmRecuperar()">Recuperar carga pendiente</button>
@@ -1616,7 +1617,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 </div>
 
 <script>
-const VERSION_SISTEMA_UI='2026.12.28-RESTAURAR-CARGA-96';
+const VERSION_SISTEMA_UI='2026.12.28-CARGAS-SEGURAS-97';
 const DEFAULT_API_URL='https://script.google.com/macros/s/AKfycbwC8_lht-8da6pd_uaH7XtJRUjWURRgRZCNDusJke6oRv6ek86Ta5al0mtN73pK7ugaSQ/exec';
 let API_URL=localStorage.getItem('adelaida_api_url')||DEFAULT_API_URL;
 if(!localStorage.getItem('adelaida_api_url')){
@@ -2379,6 +2380,7 @@ function verificarVersionSistema(){
   api('version',{},r=>{
     if(!r||!r.ok) return;
 
+    if(typeof versiones97==='function')versiones97(r.version||'No disponible');
     if(String(r.version||'')!==String(VERSION_SISTEMA_UI||'')){
       alert(
         'La interfaz y Code.gs no son de la misma versi\u00f3n. '+
@@ -13328,7 +13330,7 @@ function esc(v){
 </div>
 <script>
 (function(){
-  const APP_VERSION='2026.12.28-RESTAURAR-CARGA-96';
+  const APP_VERSION='2026.12.28-CARGAS-SEGURAS-97';
   window.APP_VERSION=APP_VERSION;
   if(!('serviceWorker' in navigator)) return;
   let waitingWorker=null;
@@ -13339,6 +13341,7 @@ function esc(v){
     const u=document.getElementById('pwaUpdateBtn');
     const l=document.getElementById('pwaLaterBtn');
     if(u) u.onclick=()=>{
+      if(typeof prepararActualizacion97==='function'&&!prepararActualizacion97())return;
       if(waitingWorker){ waitingWorker.postMessage({type:'SKIP_WAITING'}); }
       else { location.reload(); }
     };
@@ -13361,6 +13364,7 @@ function esc(v){
   let refreshing=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(refreshing) return;
+    if(typeof prepararActualizacion97==='function'&&!prepararActualizacion97()){showUpdate();return;}
     refreshing=true;
     location.reload();
   });
@@ -13703,6 +13707,7 @@ function bmRender(){
   $('bmResumen').textContent=BM.filas.length+' referencias \u00b7 '+BM.filas.reduce((s,x)=>s+(Number.isFinite(bmNumero(x.cantidad))?bmNumero(x.cantidad):0),0)+' unidades'+(BM.id?' \u00b7 ID '+BM.id:'');
   const locked=BM.enviado||BM_BUSY,verCostoFlete=$('bmModo').value==='COMPRA';
   $('bmTabla').innerHTML=BM.filas.length?'<table><thead><tr><th>#</th><th>C\u00f3digo / descripci\u00f3n XML</th>'+BM_COLS.map(k=>'<th>'+esc(k)+'</th>'+(verCostoFlete&&k==='costo'?'<th>Costo + flete / unidad</th>':'')).join('')+'<th></th></tr></thead><tbody>'+BM.filas.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+(x.xml?'<input '+(locked?'disabled':'')+' aria-label="Codigo XML fila '+(i+1)+'" value="'+esc(x.codigo||'')+'" onchange="bmEditar('+i+',\'codigo\',this.value)"><small>'+esc(x.descripcion||'')+(x.codigoOrigen&&!x.codigo?' | C\u00f3digo XML no vinculado: '+esc(x.codigoOrigen):'')+'</small>':esc(bmCodigo(x)))+'</td>'+BM_COLS.map(k=>'<td>'+(bmCampoProveedor(x,i,k,locked)||'<input style="min-width:90px" '+(locked?'disabled':'')+' aria-label="'+k+' fila '+(i+1)+'" value="'+esc(x[k]??'')+'" onchange="bmEditar('+i+',\''+k+'\',this.value)">')+'</td>'+(verCostoFlete&&k==='costo'?'<td style="min-width:150px"><strong>'+((bmCostoConFlete(x)===null)?'Revisar datos':'Q'+bmCostoConFlete(x).toFixed(4))+'</strong></td>':'')).join('')+'<td><button '+(locked?'disabled':'')+' onclick="bmEliminar('+i+')">Quitar</button></td></tr>').join('')+'</tbody></table>':'';
+ if(typeof programarPendientes97==='function')programarPendientes97();
 }
 function bmEditar(i,k,v){if(BM.enviado||BM_BUSY)return;BM.filas[i][k]=v;delete BM.filas[i].codigoMaestro;bmDraft();bmRender();}
 function bmEliminar(i){if(BM.enviado||BM_BUSY)return;BM.filas.splice(i,1);bmDraft();bmRender();}
@@ -13769,9 +13774,10 @@ async function bmResolverCodigos(){
 async function bmGuardar(){
   if(BM_BUSY||BM.finalizado)return;
   try{
-    if(!BM.enviado){BM_BUSY=true;bmRender();await bmResolverXML();await bmResolverCodigos();const filas=bmValidar();if(!filas.length)throw Error('Agregue filas.');const opts={proveedorOrigenId:$('bmModo').value==='INICIAL'?$('bmProveedorOrigen81').value:'',modo:$('bmModo').value,lote:$('bmLote').value,nota:$('bmNota').value,proveedorId:$('bmProveedor').value,condicionPago:$('bmPago').value,diasCredito:$('bmDias').value,flete:$('bmFlete').value,precios:['CATALOGO','COMPRA'].includes($('bmModo').value)?JSON.stringify(bmLeerPrecios()):'[]'};if(opts.modo==='COMPRA'&&!opts.proveedorId)throw Error('Seleccione proveedor.');BM.filas=filas;BM.id='IM-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));BM.sucursal=SUCURSAL;BM.opciones=opts;BM.enviado=true;bmDraft();}
+    if(!BM.enviado){BM_BUSY=true;bmRender();await bmResolverXML();await bmResolverCodigos();const filas=bmValidar();if(!filas.length)throw Error('Agregue filas.');const opts={proveedorOrigenId:$('bmModo').value==='INICIAL'?$('bmProveedorOrigen81').value:'',modo:$('bmModo').value,lote:$('bmLote').value,nota:$('bmNota').value,proveedorId:$('bmProveedor').value,condicionPago:$('bmPago').value,diasCredito:$('bmDias').value,flete:$('bmFlete').value,precios:['CATALOGO','COMPRA'].includes($('bmModo').value)?JSON.stringify(bmLeerPrecios()):'[]'};if(opts.modo==='COMPRA'&&!opts.proveedorId)throw Error('Seleccione proveedor.');BM.filas=filas;BM.id='IM-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));BM.sucursal=SUCURSAL;BM.opciones=opts;BM.enviado=true;BM.flujo97=opts.modo==='INICIAL';bmDraft();}
     if(SUCURSAL!==BM.sucursal)throw Error('Vuelva a la sucursal '+BM.sucursal+' para continuar.');
     BM_BUSY=true;bmRender();
+    if(BM.flujo97&&BM.opciones.modo==='INICIAL'){await bmGuardarInicial97();return;}
     bmMsg('Consultando filas pendientes\u2026');if(await bmConsultar())return;
     await bmPrepararGrupos();
     BM.confirmado=true;bmDraft();
@@ -14182,9 +14188,9 @@ async function bmRecuperarInicial95(){
 </script>
 
 <script>
-async function bmRestaurarInicial96(){
+async function bmRestaurarInicial96(idSolicitado=''){
  if(BM_BUSY)return;if(!SESION||SESION.rol!=='ADMIN')return bmMsg('Ingrese como ADMIN del usuario que inicio la carga, en la sucursal original.',true);
- const valor=prompt('ID de la carga de existencia inicial pendiente (IM-...):',BM.id||'');if(!valor||!valor.trim())return;const id=valor.trim();
+ const valor=idSolicitado||prompt('ID de la carga de existencia inicial pendiente (IM-...):',BM.id||'');if(!valor||!valor.trim())return;const id=valor.trim();
  if(!/^IM-[A-Za-z0-9-]{10,95}$/.test(id))return bmMsg('ID de carga invalido.',true);
  if(BM.enviado&&!BM.finalizado&&BM.id&&BM.id!==id)return bmMsg('Hay otra carga pendiente abierta. Conserve su ID; no se reemplazo el borrador.',true);
  if(!BM.enviado&&BM.filas.length&&!confirm('Hay filas sin enviar en este formulario. Desea reemplazar esa vista previa por la carga original del servidor?'))return;
@@ -14196,5 +14202,64 @@ async function bmRestaurarInicial96(){
  if(!r.carga||r.carga.id!==id||r.carga.sucursal!==suc||r.carga.opciones?.modo!=='INICIAL')throw Error('La respuesta no corresponde a la carga inicial solicitada.');
  BM=r.carga;$('bmModo').value='INICIAL';bmDraft();bmModoUI();bmRender();if(BM.finalizado&&BM.resultado)bmCompletar(BM.resultado);else bmMsg(r.mensaje);
  }catch(e){bmMsg(e.message,true);}finally{BM_BUSY=false;bmRender();}
+}
+</script>
+
+<style>#bmPendientes97{padding:12px;border:1px solid #b8d3ed;border-radius:12px;background:#f0f7ff;margin:12px 0}#bmPendientes97 button{margin:4px;font-size:13px}#versiones97{font-size:12px;padding:6px 12px;color:#49637e}#versiones97.actualizar97{background:#fff3cd;color:#684b00}#bmProgreso97{width:100%;height:18px}</style>
+<script>
+let PENDIENTES97={clave:'',ts:0,ocupado:false};
+function bmProgreso97(texto,hechos,total){
+ bmMsg(texto);const p=$('bmProgreso97');if(p){p.max=Math.max(1,total||1);p.value=Math.max(0,hechos||0);p.hidden=false;p.setAttribute('aria-label',texto);}
+}
+async function bmLlamar97(accion,datos,comprobar){
+ for(let intento=0;intento<3;intento++){
+ comprobar();try{const r=await bmCall(accion,datos);comprobar();if(r.estado==='EJECUTANDO'){if(intento===2)throw Error('Operacion activa. Reanude el mismo ID.');await new Promise(resolve=>setTimeout(resolve,1200));continue;}return r;}
+ catch(e){if(intento===2||!/Tiempo agotado|No se pudo conectar|network|fetch/i.test(e.message))throw e;bmMsg('Conexion interrumpida. Consultando el MISMO ID sin repetir entradas...');await new Promise(resolve=>setTimeout(resolve,1200));}
+ }
+}
+async function bmGuardarInicial97(){
+ const id=BM.id,sucursal=BM.sucursal,token=TOKEN,comprobar=()=>{if(TOKEN!==token||SUCURSAL!==sucursal||BM.id!==id)throw Error('Cambio la sesion o sucursal. Reanude la carga original.');};
+ bmProgreso97('Guardando identificador y opciones en el servidor...',0,BM.filas.length);
+ let r=await bmLlamar97('inicial97',{fase:'REGISTRAR',id,sucursal,total:BM.filas.length,opciones:JSON.stringify(BM.opciones)},comprobar);comprobar();if(r.estado==='EJECUTANDO')throw Error('Otra operacion esta activa. Reanude el mismo ID.');
+ const estado=await bmCall('masivoestado',{id,sucursal,modo:'INICIAL'});comprobar();if(estado.estado==='COMPLETADO'){bmCompletar(estado.resultado);return;}
+ BM.preparadas=estado.preparadas||[];await bmPrepararGrupos();comprobar();BM.confirmado=true;bmDraft();
+ for(let bloque=0;bloque<110;bloque++){
+ r=await bmLlamar97('inicial97',{fase:'CONTINUAR',id,sucursal},comprobar);comprobar();
+ if(r.estado==='EJECUTANDO')throw Error('Otra operacion sigue activa. Puede reanudar el mismo ID.');
+ if(r.estado==='COMPLETADO'){bmProgreso97('Carga completada y verificada.',r.referencias,r.referencias);bmCompletar(r);PENDIENTES97.ts=0;return;}
+ if(!r.pendiente)throw Error('No se recibio un estado valido. Conserve el mismo ID.');
+ bmProgreso97('Existencia inicial: '+r.procesadas+' de '+r.referencias+' referencias verificadas. El avance se guarda en el servidor.',r.procesadas,r.referencias);
+ }
+ throw Error('La carga esta guardada para continuar. Pulse Reanudar con el mismo ID.');
+}
+function programarPendientes97(){
+ const box=$('masivoPanel');if(!box||!SESION||!['ADMIN','BODEGA'].includes(SESION.rol)||BM_BUSY||PENDIENTES97.ocupado||box.closest('.vistaApp')?.classList.contains('oculto'))return;
+ const clave=TOKEN+'|'+SUCURSAL;if(PENDIENTES97.clave===clave&&Date.now()-PENDIENTES97.ts<60000)return;PENDIENTES97.clave=clave;PENDIENTES97.ts=Date.now();setTimeout(()=>bmListarPendientes97(),0);
+}
+async function bmListarPendientes97(){
+ if(PENDIENTES97.ocupado||BM_BUSY||!TOKEN||!SESION||!['ADMIN','BODEGA'].includes(SESION.rol))return;
+ const destino=$('bmListaPendientes97');if(!destino)return;const token=TOKEN,suc=SUCURSAL;PENDIENTES97.ocupado=true;
+ try{const r=await bmCall('pendientesinicial97',{});if(token!==TOKEN||suc!==SUCURSAL)return;destino.replaceChildren();
+ if(!r.cargas.length){destino.textContent='No hay cargas pendientes para este usuario y sucursal.';return;}
+ r.cargas.forEach(x=>{const fila=document.createElement('div'),t=document.createElement('span'),b=document.createElement('button');t.textContent=x.id+' · '+(x.tipo==='INICIAL97'?x.procesadas+' de '+x.total+' verificadas; '+x.preparadas+' preparadas':'Carga anterior · '+x.total+' referencias');b.textContent='Abrir carga';b.type='button';b.onclick=()=>x.tipo==='INICIAL97'?bmAbrirInicial97(x.id):bmRestaurarInicial96(x.id);fila.append(t,b);destino.appendChild(fila);});
+ }catch(e){if(token===TOKEN&&suc===SUCURSAL)destino.textContent='No se pudo consultar pendientes: '+e.message;}
+ finally{PENDIENTES97.ocupado=false;}
+}
+async function bmAbrirInicial97(id){
+ if(BM_BUSY)return;if(BM.enviado&&!BM.finalizado&&BM.id&&BM.id!==id)return bmMsg('Hay otra carga pendiente abierta. Conserve su ID.',true);
+ if(BM.filas.length&&!BM.enviado&&!confirm('Reemplazar la vista previa sin enviar por la carga del servidor?'))return;
+ const token=TOKEN,suc=SUCURSAL;BM_BUSY=true;bmRender();
+ try{const r=await bmCall('inicial97',{id,sucursal:suc,fase:'ABRIR'});if(token!==TOKEN||suc!==SUCURSAL)throw Error('Cambio la sesion o sucursal.');
+ if(r.estado==='COMPLETADO'){bmCompletar(r);return;}
+ if(r.estado==='PREPARANDO'){bmMsg(r.mensaje,true);return;}
+ if(r.estado==='EJECUTANDO')throw Error('Operacion activa. Consulte de nuevo en un momento.');
+ if(!r.carga||r.carga.id!==id||r.carga.sucursal!==suc||!r.carga.flujo97)throw Error('Respuesta de carga no compatible.');
+ BM=r.carga;$('bmModo').value='INICIAL';bmDraft();bmModoUI();bmRender();bmMsg('Carga abierta desde el servidor. Pulse Reanudar para continuar sin repetir unidades.');
+ }catch(e){bmMsg(e.message,true);}finally{BM_BUSY=false;bmRender();}
+}
+function versiones97(servidor){const e=$('versiones97');if(!e)return;const mismo=String(servidor)===String(VERSION_SISTEMA_UI);e.textContent='Interfaz: '+VERSION_SISTEMA_UI+' | Servidor: '+servidor+(mismo?' · Actualizado':' · Actualizacion pendiente: publique ambos archivos de la misma version.');e.classList.toggle('actualizar97',!mismo);}
+function prepararActualizacion97(){
+ if(typeof BM_BUSY!=='undefined'&&BM_BUSY||typeof SALIDA_ENVIANDO!=='undefined'&&SALIDA_ENVIANDO||typeof TRASLADO_ENVIANDO!=='undefined'&&TRASLADO_ENVIANDO){alert('Hay una operacion en curso. Espere a que termine antes de actualizar.');return false;}
+ if(typeof bmDraft==='function'&&typeof BM!=='undefined')bmDraft();if(typeof autoGuardarBorradorPos==='function'&&typeof SESION!=='undefined'&&SESION)autoGuardarBorradorPos();return true;
 }
 </script>
