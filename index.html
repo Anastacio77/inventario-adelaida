@@ -1615,7 +1615,7 @@ body.ux71-activa #ux71EstadoCompras{position:sticky;top:8px;z-index:35;backgroun
 </div>
 
 <script>
-const VERSION_SISTEMA_UI='2026.12.20-CODIGO-PRIMERO-94';
+const VERSION_SISTEMA_UI='2026.12.27-RECUPERAR-INICIAL-95';
 const DEFAULT_API_URL='https://script.google.com/macros/s/AKfycbwC8_lht-8da6pd_uaH7XtJRUjWURRgRZCNDusJke6oRv6ek86Ta5al0mtN73pK7ugaSQ/exec';
 let API_URL=localStorage.getItem('adelaida_api_url')||DEFAULT_API_URL;
 if(!localStorage.getItem('adelaida_api_url')){
@@ -13327,7 +13327,7 @@ function esc(v){
 </div>
 <script>
 (function(){
-  const APP_VERSION='2026.12.20-CODIGO-PRIMERO-94';
+  const APP_VERSION='2026.12.27-RECUPERAR-INICIAL-95';
   window.APP_VERSION=APP_VERSION;
   if(!('serviceWorker' in navigator)) return;
   let waitingWorker=null;
@@ -13727,6 +13727,7 @@ async function bmVerificarInicial82(){
   if(r.estado==='COMPLETADO'){bmCompletar(r.resultado);return true;}
  }
  const panel=document.createElement('div');panel.id='bmDiagnostico82';panel.style.overflow='auto';panel.innerHTML='<h4>Verificacion de la carga '+esc(id)+'</h4><p>'+esc(r.mensaje)+'</p><p>'+esc((r.problemas||[]).join(' | '))+'</p><table class="tabla"><tr><th>Codigo</th><th>Cantidad original</th><th>Lotes</th><th>Movimientos</th><th>Resultado</th></tr>'+(r.detalle||[]).map(x=>'<tr><td>'+esc(x.codigo)+'</td><td>'+x.cantidad+'</td><td>'+x.lotes+'</td><td>'+x.movimientos+'</td><td>'+esc(x.verificado?'Verificado':x.errores.join('; '))+'</td></tr>').join('')+'</table>';
+ if(typeof SESION!=='undefined'&&SESION&&SESION.rol==='ADMIN'&&r.estado==='REQUIERE_REVISION'){const recuperar=document.createElement('button');recuperar.type='button';recuperar.className='btnAzul';recuperar.textContent='Revisar / recuperar pendientes del mismo ID';recuperar.onclick=bmRecuperarInicial95;panel.appendChild(recuperar);}
  $('bmResumen').after(panel);throw Error(r.mensaje||'La carga requiere revision. No se duplico inventario.');
 }
 
@@ -14150,4 +14151,31 @@ async function verFoto91(p){
  }catch(e){alert(e.message);}
 }
 function fotoProducto91(b,p){const cont=document.createElement('article'),ver=boton71('Ver imagen',()=>verFoto91({codigo:p.codigo}));cont.className='foto91-producto';b.before(cont);cont.append(b,ver);}
+</script>
+
+<script>
+async function bmRecuperarInicial95(){
+ if(BM_BUSY||!SESION||SESION.rol!=='ADMIN')return;
+ const id=BM.id,sucursal=BM.sucursal,token=TOKEN;let inicio;
+ const comprobar=()=>{if(TOKEN!==token||BM.id!==id||SUCURSAL!==sucursal)throw Error('Cambio la sesion o sucursal. Reanude el MISMO ID.');};
+ try{
+ BM_BUSY=true;bmRender();bmMsg('Revisando evidencia y saldos del mismo ID. Aun no se modifico inventario.');
+ let r=await bmCall('recuperarinicial95',{id,sucursal,aplicar:'NO'});comprobar();
+ if(r.estado==='BLOQUEADO')throw Error(r.mensaje+' '+(r.errores||[]).map(x=>x.codigo+': '+x.motivo).join(' | '));
+ if(r.estado==='EJECUTANDO')throw Error(r.mensaje);
+ if(r.estado==='COMPLETADO'){bmCompletar(r.resultado);return;}
+ if(r.estado!=='RECUPERADO'){
+ if(!confirm('Carga '+id+'\nReferencias: '+r.referencias+'; ya completas: '+r.verificadas+'; por recuperar: '+r.porRecuperar+'.\nSe conservaran las entradas completas y se completara solo lo faltante. Durante la recuperacion se bloquean otros cambios de inventario. Continuar con el MISMO ID?'))throw Error('Recuperacion sin confirmar. Conserve la misma carga.');
+ inicio=r;
+ for(let bloque=0;bloque<105&&r.estado!=='RECUPERADO';bloque++){
+ comprobar();bmMsg('Recuperando el mismo ID: '+(r.completadas||0)+' de '+r.porRecuperar+' referencias pendientes completadas. No cierre esta pantalla.');
+ r=await bmCall('recuperarinicial95',{id,sucursal,aplicar:'SI',firma:inicio.firma||''});comprobar();
+ if(!['PENDIENTE','RECUPERADO'].includes(r.estado))throw Error(r.mensaje||'Recuperacion pausada. Reanude el mismo ID.');
+ }
+ if(r.estado!=='RECUPERADO')throw Error('Consulte nuevamente la misma carga para continuar.');
+ }
+ await bmVerificarInicial82();
+ }catch(e){bmMsg(e.message+' Conserve el ID '+id+'; no vuelva a importar.',true);}
+ finally{BM_BUSY=false;bmRender();}
+}
 </script>
