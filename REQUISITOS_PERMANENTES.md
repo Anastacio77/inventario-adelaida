@@ -222,3 +222,7 @@ El archivo Apps Script se distribuye en el paquete privado; no publicar credenci
 
 ## Imagenes de referencias (91)
 Imagen opcional por marca/modelo/color, compartida entre tallas. Subida autenticada y comprimida, guardada en ImagenesReferencias sin cambiar inventario. Consulta por SKU desde POS y por datos desde +Producto. Requiere backend privado 91 y los cinco archivos Cloudflare; no publicar Code.gs ni ZIP completo. Probar permisos, sucursal, reintentos y errores antes de liberar. Revision visual y carga real en dispositivos pendientes.
+
+
+## Recuperacion inicial por mismo ID (95)
+Desde el diagnostico de una carga INICIAL interrumpida, ADMIN del usuario/sucursal original puede revisar una vista previa y completar registros pendientes en bloques de hasta tres. Requiere evidencia de saldos/historial, maestro existente y plan durable antes de escribir. No reescribir referencias completas, no sumar dos veces, no recuperar automaticamente casos ambiguos ni borrar historial. Bloquear otras escrituras durante un plan pendiente; reanudar el mismo ID. Finalizar con el verificador original y confirmacion de cierre. Publicar Apps Script privado y Cloudflare con version coincidente; no publicar GS/ZIP en el repositorio publico. Carga real no ejecutada por el agente.
