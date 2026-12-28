@@ -226,3 +226,7 @@ Imagen opcional por marca/modelo/color, compartida entre tallas. Subida autentic
 
 ## Recuperacion inicial por mismo ID (95)
 Desde el diagnostico de una carga INICIAL interrumpida, ADMIN del usuario/sucursal original puede revisar una vista previa y completar registros pendientes en bloques de hasta tres. Requiere evidencia de saldos/historial, maestro existente y plan durable antes de escribir. No reescribir referencias completas, no sumar dos veces, no recuperar automaticamente casos ambiguos ni borrar historial. Bloquear otras escrituras durante un plan pendiente; reanudar el mismo ID. Finalizar con el verificador original y confirmacion de cierre. Publicar Apps Script privado y Cloudflare con version coincidente; no publicar GS/ZIP en el repositorio publico. Carga real no ejecutada por el agente.
+
+
+## Restaurar ingreso inicial desde el servidor (96)
+Si no hay borrador local visible, ofrecer Recuperar existencia inicial por ID. Solo lectura; usar filas originales y codigoMaestro del servidor, preservar el ID y modo INICIAL, exigir usuario/sucursal original ADMIN y evidencia de lotes/movimientos iniciales. No convertir catalogo/compra en inventario ni reemplazar otro borrador enviado. Despues ejecutar verificacion y recuperacion95 del mismo ID; abrir la carga no suma unidades. Actualizar ambos componentes a la misma version.
