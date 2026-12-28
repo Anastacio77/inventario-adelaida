@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adelaida-pos-2026.12.28-RESTAURAR-CARGA-96';
+const CACHE_NAME = 'adelaida-pos-2026.12.28-CARGAS-SEGURAS-97';
 const CORE = ['./', './index.html', './manifest.webmanifest', './html2pdf.bundle.min.js'];
 
 self.addEventListener('install', event => {
