@@ -230,3 +230,7 @@ Desde el diagnostico de una carga INICIAL interrumpida, ADMIN del usuario/sucurs
 
 ## Restaurar ingreso inicial desde el servidor (96)
 Si no hay borrador local visible, ofrecer Recuperar existencia inicial por ID. Solo lectura; usar filas originales y codigoMaestro del servidor, preservar el ID y modo INICIAL, exigir usuario/sucursal original ADMIN y evidencia de lotes/movimientos iniciales. No convertir catalogo/compra en inventario ni reemplazar otro borrador enviado. Despues ejecutar verificacion y recuperacion95 del mismo ID; abrir la carga no suma unidades. Actualizar ambos componentes a la misma version.
+
+
+## Cargas iniciales nuevas seguras (97)
+Usar registro inicial97 y preparar todas las filas antes del plan durable por referencia. Aplicar hasta tres referencias por solicitud, comprobar cada referencia antes de marcarla completa y cerrar comprobante al terminar. Conservar el ID en reintentos; registro/opciones son inmutables. Pendientes del servidor por usuario/sucursal permiten abrir cargas totalmente preparadas sin borrador local; una preparacion aun incompleta necesita el borrador original para enviar las filas restantes. Mostrar progreso, versiones de interfaz/servidor y evitar actualizaciones durante una operacion. Conservar recuperacion95/96 para cargas antiguas. La mejora nueva es de EXISTENCIA INICIAL; no sustituye el flujo de Compras. No publicar GS ni paquetes completos en este repositorio.
